@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inicio · Somos Coto</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Dosis:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;border-radius:0!important}
+:root{--rojo:#e63631;--osc:#b8201c;--ink:#191919;--sub:#666;--line:#d9dada;--soft:#f4f4f4;--alerta:#fdeceb;
+  --c-car:#e63631;--c-pla:#1d5fa8;--c-reu:#23703f}
+html,body{margin:0}
+body{font-family:Montserrat,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+svg.ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1{font-weight:800;letter-spacing:-.04em;line-height:1;margin:0}
+
+/* ===== menú lateral (el mismo de las tres apps) */
+.app{display:flex;min-height:100vh}
+.app[hidden]{display:none}
+.side{width:250px;flex:none;background:var(--rojo);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.s-cab{display:flex;align-items:flex-start;gap:10px;margin-bottom:22px}
+.brand{font-family:Dosis,sans-serif;font-weight:800;font-size:26px;line-height:1;padding:0 8px;text-decoration:none}
+.brand small{display:block;font-family:Montserrat,sans-serif;font-weight:500;font-size:12px;opacity:.85;margin-top:4px}
+.bell{margin-left:auto;position:relative;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);border:0;color:#fff;cursor:pointer}
+.bell:hover,.bell[aria-expanded="true"]{background:#fff;color:var(--rojo)}
+.bell:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bell em{position:absolute;right:-7px;top:-7px;background:#fff;color:var(--rojo);font:800 11px Montserrat,sans-serif;font-style:normal;padding:2px 6px;border:1px solid var(--rojo);min-width:20px;text-align:center}
+.bell em[hidden]{display:none}
+.s-menu{display:flex;flex-direction:column;gap:6px}
+.nv{display:flex;align-items:center;gap:12px;padding:11px 10px;font-weight:600;font-size:15px;text-decoration:none;color:#fff}
+.nv:hover{background:rgba(255,255,255,.14)}
+.nv[aria-current="page"]{background:#fff;color:var(--rojo)}
+.nv:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.nv .n{margin-left:auto;background:#fff;color:var(--rojo);font-size:11px;font-weight:800;padding:1px 7px}
+.nv .n:empty{display:none}
+.sep{height:1px;background:rgba(255,255,255,.35);margin:10px 4px}
+.s-yo{margin-top:auto;display:flex;align-items:center;gap:10px;padding:16px 8px 0;border-top:1px solid rgba(255,255,255,.35)}
+.s-av{all:unset;box-sizing:border-box;width:40px;height:40px;flex:none;cursor:pointer;background:#fff;color:var(--rojo);display:flex;align-items:center;justify-content:center;font:800 18px Montserrat,sans-serif;overflow:hidden}
+.s-av img{width:100%;height:100%;object-fit:cover;display:block}
+.s-av:hover{outline:2px solid #fff;outline-offset:2px}
+.s-av:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.s-yo b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.s-cam{all:unset;cursor:pointer;font-size:11px;opacity:.85}
+.s-cam:hover{opacity:1;text-decoration:underline}
+.s-cam:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ===== avisos (campanita) */
+.noti{position:fixed;left:262px;top:20px;width:400px;max-height:calc(100vh - 40px);overflow-y:auto;background:#fff;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.18);z-index:30}
+.noti[hidden]{display:none}
+.noti h2{font-family:Dosis,sans-serif;font-size:22px;margin:0;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#fff}
+.noti h2 button{margin-left:auto;all:unset;cursor:pointer;font:700 12px Montserrat,sans-serif;color:var(--rojo)}
+.noti h2 button:hover{text-decoration:underline}
+.noti h2 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.noti h2 button[disabled]{color:var(--sub);cursor:default;text-decoration:none}
+.nt{display:grid;grid-template-columns:6px 1fr;gap:12px;padding:12px 16px 12px 0;border-bottom:1px solid var(--line);font-size:13px;text-decoration:none;color:var(--ink)}
+.nt:hover{background:var(--soft)}
+.nt:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.nt.nuevo{background:#fff8f7}
+.nt.nuevo:hover{background:var(--alerta)}
+.nt .bar{align-self:stretch}
+.nt b{font-weight:600;display:block;margin:5px 0 2px;line-height:1.35}
+.nt .cu{color:var(--sub);font-size:12px}
+.nt.nuevo .cu::after{content:" · nuevo";color:var(--rojo);font-weight:700}
+.n-vacio{padding:22px 16px;color:var(--sub);font-size:14px;margin:0}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px}
+.t-car{background:#fdeceb;color:var(--osc)}.t-pla{background:#e9f1fb;color:#1d5fa8}.t-reu{background:#eef6ef;color:#23703f}
+
+/* ===== inicio */
+.main{flex:1;min-width:0;padding:34px 40px 60px}
+.fecha{color:var(--sub);font-size:13px;font-weight:600;margin:0}
+.fecha::first-letter{text-transform:uppercase}
+.main h1{font-size:clamp(36px,5vw,56px);margin-top:6px}
+.bajada{color:var(--sub);font-size:15px;margin:10px 0 0}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);display:flex;flex-direction:column}
+.hd{height:120px;display:flex;align-items:flex-end;padding:16px 18px;font-family:Dosis,sans-serif;font-weight:800;font-size:28px;color:#fff;position:relative;text-decoration:none}
+.hd:hover{filter:brightness(1.06)}
+.hd:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hd svg.ico{position:absolute;right:16px;top:14px;width:44px;height:44px;stroke-width:1.6}
+.hd .num{position:absolute;left:18px;top:14px;font:800 15px Montserrat,sans-serif;background:#fff;color:var(--ink);padding:2px 9px}
+.hd .num:empty{display:none}
+.c-car .hd{background:var(--c-car)}.c-pla .hd{background:var(--c-pla)}.c-reu .hd{background:var(--c-reu)}
+.que{color:var(--sub);font-size:13px;font-weight:600;margin:0;padding:12px 18px}
+.card ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.card li{border-bottom:1px solid var(--line)}
+.card li a,.card li span.fila{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 18px;font-size:13px;text-decoration:none;min-height:44px}
+.card li a:hover{background:var(--soft)}
+.card li a:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.card li b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card li .mas{color:var(--sub)}
+.card li.vacio span.fila{color:var(--sub)}
+.pill{font-size:10px;font-weight:800;padding:2px 6px;white-space:nowrap;flex:none}
+.p-r{background:var(--rojo);color:#fff}.p-a{background:#fff3d6;color:#8a5a00}.p-g{background:var(--soft);color:#555}.p-s{color:var(--sub);font-weight:500;font-size:12px;padding:0}
+.go{padding:13px 18px;font-weight:700;font-size:13px;color:var(--rojo);text-decoration:none;margin-top:auto}
+.go:hover{text-decoration:underline}
+.go:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.estado{font-size:12px;color:var(--sub);margin:18px 0 0;min-height:1.2em}
+
+/* ===== ingreso con nombre (igual que Plantillas y Reuniones) */
+.login{display:flex;min-height:100vh}
+.login[hidden]{display:none}
+.l-lado{flex:1 1 50%;background:var(--rojo);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.l-marca{font-family:Dosis,sans-serif;font-size:24px;font-weight:700;display:flex;align-items:center;gap:10px}
+.l-marca i{width:14px;height:14px;background:#fff;display:inline-block}
+.l-gr{font-family:Dosis,sans-serif;margin:0 0 18px;font-size:clamp(36px,4.6vw,60px);max-width:560px;line-height:1}
+.l-chips{display:flex;gap:10px;flex-wrap:wrap}
+.l-chips span{font-size:13px;font-weight:700;background:rgba(255,255,255,.2);padding:6px 14px}
+.l-form{flex:1 1 50%;display:flex;align-items:center;justify-content:center;padding:40px;background:var(--soft)}
+.l-caja{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px}
+.l-caja h1{font-size:44px}
+.l-caja p{margin:0;font-size:15px;line-height:1.55;color:var(--sub)}
+.l-caja label{font-size:13px;font-weight:700;margin-top:6px}
+.l-in{font:inherit;font-size:20px;padding:16px 18px;border:2px solid var(--rojo);background:#fff}
+.l-in:focus{outline:3px solid var(--ink);outline-offset:2px}
+.l-bots{display:flex;gap:8px}
+.l-ok{flex:1;border:0;background:var(--rojo);color:#fff;font-weight:700;font-size:17px;min-height:56px;cursor:pointer}
+.l-ok:hover{background:var(--osc)}
+.l-no{border:2px solid var(--line);background:#fff;font-weight:600;padding:0 18px;cursor:pointer}
+.l-no[hidden]{display:none}
+
+/* ===== fotos de perfil (las mismas de Reuniones) */
+.fotos{position:fixed;inset:0;z-index:40;background:#141414;color:#fff;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.fotos[hidden]{display:none}
+.f-caja{width:100%;max-width:760px;text-align:center}
+.f-caja h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05}
+.f-caja p{color:#b3b3b3;margin:12px 0 34px;font-size:16px}
+.f-grilla{display:grid;grid-template-columns:repeat(5,minmax(0,150px));justify-content:center;gap:24px 20px}
+.f-op{all:unset;box-sizing:border-box;cursor:pointer;display:block}
+.f-op img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block;outline:3px solid transparent;transition:transform .15s,outline-color .15s}
+.f-op:hover img,.f-op:focus-visible img{outline-color:#fff;transform:scale(1.04)}
+.f-op:focus{outline:none}
+.f-op.on img,.f-op.on:hover img,.f-op.on:focus-visible img{outline:4px solid var(--rojo)}
+.f-no{margin-top:38px;background:transparent;border:1px solid #808080;color:#b3b3b3;font:600 15px Montserrat,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:12px 26px;cursor:pointer}
+.f-no:hover{border-color:#fff;color:#fff}
+
+.aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;font-size:14px;font-weight:500;z-index:50}
+.aviso[hidden]{display:none}
+#app-version{position:fixed;left:8px;bottom:6px;z-index:25;font:600 10px/1.2 Montserrat,system-ui,sans-serif;letter-spacing:.03em;color:#fff;opacity:.85;pointer-events:none;user-select:none}
+@media print{#app-version{display:none}}
+
+@media (max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.f-grilla{grid-template-columns:repeat(4,minmax(0,150px))}}
+@media (max-width:820px){
+  .app{flex-direction:column;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .side{width:auto;height:auto;position:sticky;top:0;z-index:20;flex-direction:row;align-items:center;padding:12px 14px;gap:10px}
+  .s-cab{margin:0;flex:1;align-items:center}
+  .brand{font-size:22px;padding:0}
+  .brand small{display:none}
+  .bell{width:38px;height:38px}
+  .s-yo{margin:0;padding:0;border:0}
+  .s-yo div{display:none}
+  .s-av{width:38px;height:38px}
+  .s-menu{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--rojo);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.12)}
+  .s-menu .sep{display:none}
+  .nv{flex-direction:column;gap:4px;font-size:11px;padding:8px 2px;position:relative;justify-content:center;text-align:center}
+  .nv .n{position:absolute;top:2px;right:calc(50% - 26px);font-size:10px;padding:0 5px}
+  .noti{left:8px;right:8px;width:auto;top:70px;max-height:calc(100vh - 160px)}
+  .main{padding:22px 16px 30px}
+  .cols{grid-template-columns:1fr;gap:14px}
+  .hd{height:96px;font-size:26px}
+  .hd svg.ico{width:36px;height:36px}
+  .login{flex-direction:column}
+  .l-lado{padding:28px 22px;flex:none}
+  .l-gr{font-size:34px}
+  .l-form{padding:26px 22px;align-items:flex-start}
+  .l-caja h1{font-size:34px}
+  #app-version{bottom:calc(76px + env(safe-area-inset-bottom));left:0;background:var(--rojo);padding:3px 7px;opacity:1}
+}
+@media (max-width:560px){.f-grilla{grid-template-columns:repeat(3,1fr);gap:16px 12px}.fotos{align-items:flex-start;padding-top:48px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-pla" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M9 9v12"/></symbol>
+<symbol id="i-reu" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
+</defs></svg>
+
+<section class="login" id="login" hidden>
+<div class="l-lado"><div class="l-marca"><i></i>Somos Coto</div><div><h2 class="l-gr">Diseño &amp; Contenidos</h2><div class="l-chips"><span>Carteleras</span><span>Plantillas</span><span>Reuniones</span></div></div></div>
+<div class="l-form"><div class="l-caja"><h1>¿Cómo te llamás?</h1>
+<p>Es el mismo nombre que usás en Plantillas y Reuniones: si ya entraste ahí desde esta compu, no hace falta escribirlo.</p>
+<label for="l-nom">Tu nombre</label><input class="l-in" id="l-nom" type="text" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="go">
+<div class="l-bots"><button type="button" class="l-no" id="l-no" hidden>Cancelar</button><button type="button" class="l-ok" id="l-ok">Entrar</button></div></div></div>
+</section>
+
+<section class="fotos" id="fotos" hidden aria-labelledby="f-tit">
+<div class="f-caja"><h1 id="f-tit">Elegí tu foto de perfil</h1><p>Se ve en el menú de las tres apps.</p>
+<div class="f-grilla" id="f-grilla"></div>
+<button type="button" class="f-no" id="f-no">Ahora no</button></div>
+</section>
+
+<div class="app" id="app" hidden>
+<aside class="side">
+  <div class="s-cab">
+    <a class="brand" href="./">Somos Coto<small>Diseño &amp; Contenidos</small></a>
+    <button type="button" class="bell" id="bell" aria-expanded="false" aria-controls="noti" aria-label="Avisos"><svg class="ico"><use href="#i-bell"/></svg><em id="bell-n" hidden></em></button>
+  </div>
+  <div class="s-menu" role="navigation" aria-label="Apps">
+    <a class="nv" href="./" aria-current="page"><svg class="ico"><use href="#i-home"/></svg>Inicio</a>
+    <div class="sep"></div>
+    <a class="nv" href="/carteleras/"><svg class="ico"><use href="#i-car"/></svg>Carteleras<span class="n" id="n-car"></span></a>
+    <a class="nv" href="/plantillas/"><svg class="ico"><use href="#i-pla"/></svg>Plantillas<span class="n" id="n-pla"></span></a>
+    <a class="nv" href="/reuniones/"><svg class="ico"><use href="#i-reu"/></svg>Reuniones<span class="n" id="n-reu"></span></a>
+  </div>
+  <div class="s-yo"><button type="button" class="s-av" id="s-av" title="Cambiar tu foto de perfil" aria-label="Cambiar tu foto de perfil"></button><div><b id="s-nom"></b><button type="button" class="s-cam" id="s-cam">Cambiar</button></div></div>
+</aside>
+
+<div class="noti" id="noti" hidden role="dialog" aria-label="Avisos">
+  <h2>Avisos<button type="button" id="leer-todo">Marcar todo como leído</button></h2>
+  <div id="n-lista"></div>
+</div>
+
+<main class="main">
+  <p class="fecha" id="hoy"></p>
+  <h1 id="hola">¡Hola!</h1>
+  <p class="bajada">Esto es lo que tenés pendiente en las tres apps.</p>
+  <div class="cols">
+    <section class="card c-car" aria-labelledby="t-car">
+      <a class="hd" href="/carteleras/" id="t-car"><span class="num" id="k-car"></span>Carteleras<svg class="ico"><use href="#i-car"/></svg></a>
+      <p class="que" id="q-car">Buscando…</p><ul id="l-car"></ul>
+      <a class="go" href="/carteleras/">Ir a Carteleras →</a>
+    </section>
+    <section class="card c-pla" aria-labelledby="t-pla">
+      <a class="hd" href="/plantillas/" id="t-pla"><span class="num" id="k-pla"></span>Plantillas<svg class="ico"><use href="#i-pla"/></svg></a>
+      <p class="que" id="q-pla">Buscando…</p><ul id="l-pla"></ul>
+      <a class="go" href="/plantillas/">Ir a Plantillas →</a>
+    </section>
+    <section class="card c-reu" aria-labelledby="t-reu">
+      <a class="hd" href="/reuniones/" id="t-reu"><span class="num" id="k-reu"></span>Reuniones<svg class="ico"><use href="#i-reu"/></svg></a>
+      <p class="que" id="q-reu">Buscando…</p><ul id="l-reu"></ul>
+      <a class="go" href="/reuniones/">Ir a Reuniones →</a>
+    </section>
+  </div>
+  <p class="estado" id="estado" aria-live="polite"></p>
+</main>
+</div>
+<div class="aviso" id="aviso" hidden role="status"></div>
+
+<script>
+'use strict';
+/* Inicio de la plataforma: lee los datos de las tres apps (solo lectura) por la API REST de Firestore.
+   Las claves son las públicas de cada app web; no hay secretos acá. */
+const FS={
+  car:{p:'calendario-cartelera',k:'AIzaSyDjwOMahzo3jvxkSLShUV4YR4lXpnh26Jg'},
+  pla:{p:'plantillasform',k:'AIzaSyCGicwHMaEWCeNmM1GU8G6qH-o5D4R_c5U'}
+};
+const URL_APP={car:'/carteleras/',pla:'/plantillas/',reu:'/reuniones/'};
+const DIAS_AVISO=7;
+/* lo compartido con Plantillas y Reuniones (mismo origen, mismo localStorage) */
+const NOM_K='gastlyos.miNombre',AV_K='gastlyos.miAvatar',LEIDOS_K='gastlyos.avisosLeidos',DESDE_K='gastlyos.avisosDesde';
+const AVATARES=[['coqui','Coqui'],['rulos','Rulos'],['flequillo','Flequillo'],['bigote-gris','Don Bigote'],['gorra','Gorra'],['anteojos','Anteojos'],['rodete','Rodete'],['traje','Traje'],['auriculares','Auriculares']].map(([id,n])=>({id,n}));
+const avSrc=id=>'/reuniones/avatares/'+id+'.jpg';
+
+const leer=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const miNombre=()=>{const v=leer(NOM_K,'');return typeof v==='string'?v.trim():''};
+const miAvatar=()=>{const v=leer(AV_K,'');return AVATARES.some(a=>a.id===v)?v:''};
+const $=id=>document.getElementById(id);
+function h(tag,props,kids){
+  const el=document.createElement(tag);
+  for(const k in props||{}){
+    if(k.startsWith('on'))el.addEventListener(k.slice(2),props[k]);
+    else if(k in el)el[k]=props[k];else el.setAttribute(k,props[k]);
+  }
+  for(const c of [].concat(kids||[]))if(c!=null)el.append(c);
+  return el;
+}
+
+/* ===== fechas */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hoy=()=>iso(new Date());
+const masDias=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const esFecha=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const DSEM=['dom','lun','mar','mié','jue','vie','sáb'];
+function diaCorto(s){
+  if(s===hoy())return 'hoy';
+  if(s===masDias(hoy(),-1))return 'ayer';
+  if(s===masDias(hoy(),1))return 'mañana';
+  const [y,m,d]=s.split('-').map(Number),dt=new Date(y,m-1,d);
+  return DSEM[dt.getDay()]+' '+d+'/'+m;
+}
+function cuando(t){ /* t: fecha AAAA-MM-DD o marca de tiempo (ms o ISO) */
+  if(esFecha(t))return diaCorto(t);
+  const dt=new Date(typeof t==='number'?t:Date.parse(t));if(isNaN(dt))return '';
+  const min=Math.round((Date.now()-dt)/60000);
+  if(min<1)return 'recién';if(min<60)return 'hace '+min+' min';
+  const hh=pad(dt.getHours())+':'+pad(dt.getMinutes()),d=iso(dt);
+  return (d===hoy()?'hoy':d===masDias(hoy(),-1)?'ayer':diaCorto(d))+' '+hh;
+}
+const orden=t=>esFecha(t)?Date.parse(t+'T08:00:00'):(typeof t==='number'?t:Date.parse(t)||0);
+
+/* ===== Firestore por REST */
+function valor(v){
+  if(!v)return null;
+  if('stringValue' in v)return v.stringValue;
+  if('booleanValue' in v)return v.booleanValue;
+  if('integerValue' in v)return +v.integerValue;
+  if('doubleValue' in v)return v.doubleValue;
+  if('timestampValue' in v)return v.timestampValue;
+  if('arrayValue' in v)return (v.arrayValue.values||[]).map(valor);
+  if('mapValue' in v)return campos(v.mapValue.fields||{});
+  return null;
+}
+function campos(f){const o={};for(const k in f)o[k]=valor(f[k]);return o}
+async function listar(fs,col,token){
+  const base='https://firestore.googleapis.com/v1/projects/'+fs.p+'/databases/(default)/documents/'+col+'?pageSize=300'+(token?'':'&key='+fs.k);
+  let out=[],pt='';
+  do{
+    const r=await fetch(base+(pt?'&pageToken='+encodeURIComponent(pt):''),token?{headers:{Authorization:'Bearer '+token}}:undefined);
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    for(const d of j.documents||[])out.push(Object.assign({id:d.name.split('/').pop()},campos(d.fields||{})));
+    pt=j.nextPageToken||'';
+  }while(pt);
+  return out;
+}
+
+/* ===== Carteleras: lo mismo que avisa Teams (falta SUBIR o hay que DAR DE BAJA, hasta 7 días adelante) */
+async function datosCar(){
+  const docs=await listar(FS.car,'comunicaciones'),H=hoy(),lim=masDias(H,DIAS_AVISO);
+  const items=[];
+  for(const c of docs){
+    const nom=c.titulo||c.archivo||'Sin título';
+    if(!c.completa&&esFecha(c.fecha)&&c.fecha<=lim)
+      items.push({id:c.id,tipo:'subir',nom,f:c.fecha,pill:c.fecha<H?['PENDIENTE','p-r']:c.fecha===H?['SUBIR HOY','p-a']:['subir '+diaCorto(c.fecha),'p-s']});
+    if(c.publicada&&!c.bajada&&esFecha(c.fechaHasta)&&c.fechaHasta<=lim)
+      items.push({id:c.id,tipo:'baja',nom,f:c.fechaHasta,pill:c.fechaHasta<H?['DAR DE BAJA','p-g']:c.fechaHasta===H?['BAJA HOY','p-a']:['baja '+diaCorto(c.fechaHasta),'p-s']});
+  }
+  items.sort((a,b)=>a.f.localeCompare(b.f));
+  const avisos=[];
+  for(const it of items){
+    if(it.tipo==='subir'&&it.f<H)avisos.push({k:'car-atr-'+it.id+'-'+it.f,app:'car',txt:'«'+it.nom+'» quedó atrasada: falta subirla',t:masDias(it.f,1)});
+    else if(it.tipo==='subir'&&it.f===H)avisos.push({k:'car-hoy-'+it.id+'-'+it.f,app:'car',txt:'Hoy hay que subir «'+it.nom+'»',t:H});
+    else if(it.tipo==='baja'&&it.f<H)avisos.push({k:'car-baja-'+it.id+'-'+it.f,app:'car',txt:'Hay que dar de baja «'+it.nom+'»',t:masDias(it.f,1)});
+  }
+  const enPantalla=docs.filter(c=>c.publicada&&!c.bajada&&(!c.fechaHasta||c.fechaHasta>=H)).length;
+  return {items,avisos,n:items.length,enPantalla};
+}
+
+/* ===== Plantillas: los envíos solo se pueden leer con la sesión de Jony (la que se abre en Plantillas, mismo navegador) */
+async function tokenJony(){
+  const s=leer('gastlyos.envSes',null);if(!s||!s.refresh)return null;
+  const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(FS.pla.k),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(s.refresh)});
+  if(!r.ok)return null;
+  const j=await r.json();
+  if(j.refresh_token&&j.refresh_token!==s.refresh)guardar('gastlyos.envSes',{refresh:j.refresh_token});
+  return j.id_token||null;
+}
+async function datosPla(){
+  const tok=await tokenJony();
+  if(!tok)return {jony:false,items:[],avisos:[],n:0};
+  const docs=await listar(FS.pla,'envios',tok),vistos=leer('gastlyos.envVistos',{});
+  const nuevos=docs.filter(d=>!vistos[d.id]).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  return {jony:true,total:docs.length,n:nuevos.length,
+    items:nuevos.map(d=>({nom:d.titulo||d.nombre||'Sin título',de:d.de||'',t:d.fecha})),
+    avisos:nuevos.map(d=>({k:'pla-'+d.id,app:'pla',txt:(d.de||'Alguien')+' te mandó «'+(d.titulo||d.nombre||'una plantilla')+'»',t:d.fecha}))};
+}
+
+/* ===== Reuniones: tareas con piezas sin terminar que vencen en los próximos 7 días (o ya vencidas) */
+async function datosReu(){
+  const docs=await listar(FS.pla,'reunion'),H=hoy(),lim=masDias(H,DIAS_AVISO),yo=miNombre().toLowerCase();
+  const desde=Date.now()-DIAS_AVISO*864e5,tareas=[],avisos=[];
+  for(const d of docs){
+    let t;try{t=JSON.parse(d.json)}catch(e){continue}
+    if(!t||!t.nombre)continue;
+    const pend=(t.piezas||[]).filter(p=>p.estado!=='Lista'&&(p.pieza||'').trim());
+    if(pend.length){
+      const fs=pend.map(p=>p.limite).filter(esFecha);
+      const f=fs.length?fs.sort()[0]:(esFecha(t.limite)?t.limite:'');
+      if(f&&f<=lim)tareas.push({id:d.id,nom:t.nombre,f,pend:pend.length,pill:f<H?['ATRASADA','p-r']:f===H?['HOY','p-r']:[diaCorto(f),'p-s']});
+    }
+    const ed=t.porEl?Date.parse(t.porEl):0;
+    if(t.por&&t.por.trim().toLowerCase()!==yo&&ed>desde){
+      const nueva=t.creado&&t.creadoPor===t.por&&Math.abs(ed-t.creado)<5*60000;
+      avisos.push({k:'reu-'+d.id+'-'+t.porEl,app:'reu',txt:t.por+(nueva?' sumó la tarea «':' editó «')+t.nombre+'»',t:t.porEl});
+    }
+  }
+  tareas.sort((a,b)=>a.f.localeCompare(b.f));
+  return {items:tareas,avisos,n:tareas.length};
+}
+
+/* ===== pintar */
+const MAX=4;
+function lista(ul,items,fila,vacio){
+  ul.replaceChildren();
+  items.slice(0,MAX).forEach(it=>ul.append(h('li',{},fila(it))));
+  if(items.length>MAX)ul.append(h('li',{},h('a',{href:ul.dataset.url},[h('b',{className:'mas',textContent:'y '+(items.length-MAX)+' más'}),h('span',{className:'pill p-s',textContent:'ver todo →'})])));
+  if(!items.length)ul.append(h('li',{className:'vacio'},h('span',{className:'fila',textContent:vacio})));
+}
+const pill=p=>h('span',{className:'pill '+p[1],textContent:p[0]});
+function pintarCar(d){
+  $('k-car').textContent=d.n;$('n-car').textContent=d.n||'';
+  $('q-car').textContent=d.n?(d.n===1?'para subir o dar de baja':'para subir o dar de baja')+' · '+d.enPantalla+' en pantalla':'Nada para subir ni dar de baja esta semana · '+d.enPantalla+' en pantalla';
+  $('l-car').dataset.url=URL_APP.car;
+  lista($('l-car'),d.items,it=>h('a',{href:URL_APP.car},[h('b',{textContent:it.nom}),pill(it.pill)]),'Todo al día');
+}
+function pintarPla(d){
+  $('l-pla').dataset.url=URL_APP.pla;
+  if(!d.jony){
+    $('k-pla').textContent='';$('n-pla').textContent='';
+    $('q-pla').textContent='Nada pendiente acá';
+    lista($('l-pla'),[],null,'Los envíos se ven con el usuario de Jony');
+    return;
+  }
+  $('k-pla').textContent=d.n;$('n-pla').textContent=d.n||'';
+  $('q-pla').textContent=d.n?(d.n===1?'envío nuevo':'envíos nuevos'):'No hay envíos nuevos';
+  lista($('l-pla'),d.items,it=>h('a',{href:URL_APP.pla},[h('b',{textContent:it.nom}),h('span',{className:'pill p-s',textContent:[it.de,cuando(it.t)].filter(Boolean).join(' · ')})]),'Ya abriste todo lo que te mandaron');
+}
+function pintarReu(d){
+  $('k-reu').textContent=d.n;$('n-reu').textContent=d.n||'';
+  $('q-reu').textContent=d.n?(d.n===1?'tarea vence esta semana':'tareas vencen esta semana'):'Ninguna tarea vence esta semana';
+  $('l-reu').dataset.url=URL_APP.reu;
+  lista($('l-reu'),d.items,it=>h('a',{href:URL_APP.reu},[h('b',{textContent:it.nom}),pill(it.pill)]),'Nada vence esta semana');
+}
+function falla(app,msg){
+  $('k-'+app).textContent='';$('n-'+app).textContent='';
+  $('q-'+app).textContent=msg;$('l-'+app).replaceChildren();
+}
+
+/* ===== avisos */
+let avisos=[];
+const ETQ={car:'Cartelera',pla:'Plantilla',reu:'Reunión'},COL={car:'var(--c-car)',pla:'var(--c-pla)',reu:'var(--c-reu)'};
+function leidos(){return leer(LEIDOS_K,{})}
+function pintarAvisos(){
+  const L=leidos(),nuevos=avisos.filter(a=>!L[a.k]).length;
+  $('bell-n').hidden=!nuevos;$('bell-n').textContent=nuevos>99?'99+':nuevos;
+  $('bell').setAttribute('aria-label',nuevos?'Avisos: '+nuevos+(nuevos===1?' nuevo':' nuevos'):'Avisos');
+  $('leer-todo').disabled=!nuevos;
+  const box=$('n-lista');box.replaceChildren();
+  if(!avisos.length){box.append(h('p',{className:'n-vacio',textContent:'No hay avisos por ahora.'}));return}
+  for(const a of avisos.slice(0,40))box.append(h('a',{className:'nt'+(L[a.k]?'':' nuevo'),href:URL_APP[a.app],onclick:()=>marcar([a.k])},[
+    h('span',{className:'bar',style:'background:'+COL[a.app]}),
+    h('div',{},[h('span',{className:'tag t-'+a.app,textContent:ETQ[a.app]}),h('b',{textContent:a.txt}),h('span',{className:'cu',textContent:cuando(a.t)})])
+  ]));
+}
+function marcar(ks){
+  const L=leidos();ks.forEach(k=>L[k]=Date.now());
+  /* no dejar crecer la lista para siempre: lo leído hace más de 60 días se olvida */
+  const viejo=Date.now()-60*864e5;for(const k in L)if(L[k]<viejo)delete L[k];
+  guardar(LEIDOS_K,L);pintarAvisos();
+}
+function abrirAvisos(si){
+  $('noti').hidden=!si;$('bell').setAttribute('aria-expanded',String(si));
+  if(si)($('noti').querySelector('.nt.nuevo')||$('leer-todo')).focus({preventScroll:true});
+}
+$('bell').onclick=e=>{e.stopPropagation();abrirAvisos($('noti').hidden)};
+$('leer-todo').onclick=()=>marcar(avisos.map(a=>a.k));
+document.addEventListener('click',e=>{if(!$('noti').hidden&&!$('noti').contains(e.target))abrirAvisos(false)});
+
+/* ===== cargar todo */
+let cargando=false;
+async function cargar(){
+  if(cargando)return;cargando=true;
+  /* la primera vez solo cuentan los avisos de acá en adelante (más lo de la última semana) */
+  if(!leer(DESDE_K,0))guardar(DESDE_K,Date.now());
+  const r=await Promise.allSettled([datosCar(),datosPla(),datosReu()]);
+  const nuevos=[];
+  if(r[0].status==='fulfilled'){pintarCar(r[0].value);nuevos.push(...r[0].value.avisos)}else falla('car','No pude leer Carteleras. Probá de nuevo en un rato.');
+  if(r[1].status==='fulfilled'){pintarPla(r[1].value);nuevos.push(...r[1].value.avisos)}else falla('pla','No pude leer los envíos de Plantillas.');
+  if(r[2].status==='fulfilled'){pintarReu(r[2].value);nuevos.push(...r[2].value.avisos)}else falla('reu','No pude leer Reuniones. Probá de nuevo en un rato.');
+  avisos=nuevos.sort((a,b)=>orden(b.t)-orden(a.t));
+  pintarAvisos();
+  $('estado').textContent='Actualizado '+cuando(Date.now())+'. Se actualiza solo cada minuto.';
+  cargando=false;
+}
+
+/* ===== usuario y foto (compartidos con Plantillas y Reuniones) */
+function avisar(t){const a=$('aviso');a.textContent=t;a.hidden=false;clearTimeout(avisar.t);avisar.t=setTimeout(()=>a.hidden=true,3500)}
+function pintarYo(){
+  const n=miNombre(),a=miAvatar();
+  $('s-nom').textContent=n;
+  $('hola').textContent='¡Hola, '+n+'!';
+  $('s-av').replaceChildren(a?h('img',{src:avSrc(a),alt:''}):(n.charAt(0).toUpperCase()||'?'));
+}
+function mostrarLogin(cambiar){
+  $('login').hidden=false;$('app').hidden=true;
+  $('l-no').hidden=!cambiar;$('l-nom').value=cambiar?miNombre():'';
+  $('l-nom').focus();
+}
+function entrar(){
+  const n=$('l-nom').value.trim().slice(0,40);if(!n){$('l-nom').focus();return}
+  const antes=miNombre();guardar(NOM_K,n);
+  $('login').hidden=true;$('app').hidden=false;pintarYo();
+  if(antes.toLowerCase()!==n.toLowerCase())cargar();
+  if(!miAvatar())abrirFotos(true);
+}
+$('l-ok').onclick=entrar;
+$('l-nom').addEventListener('keydown',e=>{if(e.key==='Enter')entrar()});
+$('l-no').onclick=()=>{$('login').hidden=true;$('app').hidden=false};
+$('s-cam').onclick=()=>mostrarLogin(true);
+function abrirFotos(primera){
+  const g=$('f-grilla'),yo=miAvatar();
+  $('f-tit').textContent=primera?'¡Hola, '+miNombre()+'! Elegí tu foto':'Elegí tu foto de perfil';
+  $('f-no').textContent=primera?'Ahora no':'Cancelar';
+  g.replaceChildren(...AVATARES.map(a=>h('button',{type:'button',className:'f-op'+(a.id===yo?' on':''),'aria-label':a.n,title:a.n,'aria-pressed':String(a.id===yo),onclick:()=>{
+    guardar(AV_K,a.id);pintarYo();cerrarFotos();avisar('Listo, ya tenés tu foto');
+  }},h('img',{src:avSrc(a.id),alt:'',width:256,height:256}))));
+  $('fotos').hidden=false;
+  (g.querySelector('.on')||g.querySelector('button')).focus({preventScroll:true});
+}
+function cerrarFotos(){try{localStorage.setItem('reunion.fotoVista','1')}catch(e){}$('fotos').hidden=true;$('s-av').focus({preventScroll:true})}
+$('s-av').onclick=()=>abrirFotos(false);
+$('f-no').onclick=cerrarFotos;
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('fotos').hidden)cerrarFotos();else if(!$('noti').hidden){abrirAvisos(false);$('bell').focus()}});
+window.addEventListener('storage',e=>{if(e.key===NOM_K||e.key===AV_K)pintarYo();if(e.key===LEIDOS_K)pintarAvisos()});
+
+/* ===== arranque */
+const fh=new Date();
+$('hoy').textContent=fh.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+if(miNombre()){$('app').hidden=false;pintarYo()}else mostrarLogin(false);
+cargar();
+setInterval(()=>{if(!document.hidden)cargar()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar()});
+</script>
+<div id="app-version" aria-label="Versión de la página">v1.00</div>
+</body>
+</html>

@@ -291,7 +291,6 @@
     var antes = miNombre(); guardar(NOM_K, n); el.nombre.hidden = true; sync();
     document.dispatchEvent(new CustomEvent('pf:nombre', { detail: n }));
     if (antes.toLowerCase() !== n.toLowerCase()) cargar();
-    if (!miAvatar() && !leer('gastlyos.fotoVista', false)) abrirFotos(true);
   }
   function abrirFotos(primera) {
     var yo = miAvatar();

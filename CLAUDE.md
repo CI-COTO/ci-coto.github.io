@@ -12,6 +12,14 @@ Un solo `index.html` estático, sin build. Junta lo pendiente de las tres apps h
 - Diseño: misma paleta que las apps (rojo `#e63631`), Montserrat + Dosis, **sin border-radius**.
 - **Versión visible**: abajo a la izquierda, en blanco (`#app-version`), solo el número (ej.: `v1.01`). En cada cambio que se mergea, subir 0.01 y avisarle al usuario el número nuevo.
 
+## Menú común: `plataforma.js` + `plataforma.css` (v1.01)
+- Lo cargan las cuatro páginas (Inicio y las tres apps) con rutas absolutas `/plataforma.css` y `/plataforma.js`, y llaman a `Plataforma.montar({...})`. **Un cambio acá cambia el menú de todas**: probar las cuatro antes de mergear.
+- Arma: menú lateral rojo (Inicio, Carteleras, Plantillas, Reuniones con contadores), campanita de avisos, nombre y foto (con su propio cuadro "¿Cómo te llamás?" y selector de fotos, salvo que la app pase `cambiarNombre`), botón para contraerlo a íconos (`gastlyos.pfMini`). En celular: barra roja arriba (marca, campanita, foto), barra blanca con las secciones de la app y menú de apps abajo.
+- Opciones de `montar`: `app` ('ini' | 'car' | 'pla' | 'reu'); `subs` = cómo espejar las secciones propias de la app (`sel` de sus botones, `id`, `label`, `n`, `activo`): el menú copia texto/número/activo y al tocar hace click en el botón original (que la app deja escondido con `html.pf-on`); `ocultarSi()` (pantallas de ingreso); `cambiarNombre()`; `pedirNombre` (Inicio).
+- Variables CSS para las apps: `--pf-izq` (ancho del menú), `--pf-arriba` (barras de arriba en celular o con el menú contraído), `--pf-abajo` (menú de abajo en celular). Clases en `<html>`: `pf-on`, `pf-mini`, `pf-off` (menú escondido).
+- También ubica la versión de cada app (`#app-version`, `#pl-version`) abajo a la izquierda, en blanco.
+- Los datos (contadores, avisos) se leen acá y se mandan a la página con el evento `pf:datos` (el Inicio arma sus tarjetas con eso).
+
 ## Qué muestra (solo lectura, por la API REST de Firestore)
 - **Carteleras** (proyecto `calendario-cartelera`, colección `comunicaciones`): lo mismo que avisa Teams: falta SUBIR (atrasadas, hoy y próximos 7 días) y hay que DAR DE BAJA (publicadas, no bajadas, con `fechaHasta` vencida o en los próximos 7 días). También cuántas están en pantalla.
 - **Plantillas** (proyecto `plantillasform`, colección `envios`): los envíos nuevos solo se pueden leer con la sesión de Jony que se abre en Plantillas (`gastlyos.envSes`, mismo navegador); "nuevo" = no está en `gastlyos.envVistos`. Sin esa sesión la tarjeta no muestra número.
@@ -22,10 +30,9 @@ Un solo `index.html` estático, sin build. Junta lo pendiente de las tres apps h
 - Cartelera atrasada, cartelera para subir hoy, cartelera para dar de baja; tarea de Reuniones editada o sumada por otra persona en los últimos 7 días (`por`, `porEl`, `creadoPor`); envío nuevo de Plantillas (solo Jony).
 - Leído/no leído se guarda en el navegador: `gastlyos.avisosLeidos` (se olvida lo leído hace más de 60 días). No hay notificaciones push: solo se ven con la página abierta.
 
-## Usuario y menú (compartidos con las apps)
+## Usuario (compartido con las apps)
 - Mismo origen que las tres apps, así que comparten `localStorage`: nombre en `gastlyos.miNombre`, foto en `gastlyos.miAvatar` (imágenes en `/reuniones/avatares/<id>.jpg`).
-- Menú lateral rojo: Inicio, Carteleras, Plantillas, Reuniones (con contadores) y la campanita. En celular: barra roja arriba (marca, campanita, foto) y menú abajo.
 - Ícono: `favicon.svg` (cuadrado rojo con casita), `favicon-32.png`, `apple-touch-icon.png`.
 
 ## Cómo probar
-- Servir la carpeta de arriba (la que tiene los cuatro repos) con `python3 -m http.server` y abrir `/ci-coto.github.io/`, así funcionan los enlaces `/carteleras/`, `/reuniones/avatares/`, etc.
+- Armar una carpeta que imite el sitio: los archivos de este repo en la raíz y los otros tres repos como subcarpetas (`carteleras/`, `plantillas/`, `reuniones/`, por ejemplo con enlaces simbólicos), servirla con `python3 -m http.server` y abrir `/`, `/carteleras/`, etc. Así funcionan las rutas absolutas `/plataforma.js` y `/reuniones/avatares/`.

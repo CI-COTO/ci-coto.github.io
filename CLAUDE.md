@@ -11,6 +11,7 @@ Un solo `index.html` estático, sin build. Junta lo pendiente de las tres apps h
 - El repo es público: no subir datos internos ni secretos. Las API keys de Firebase que están en el archivo son las públicas de cada app web.
 - Diseño: misma paleta que las apps (rojo `#e63631`), Montserrat + Dosis, **sin border-radius**.
 - **Versión visible**: abajo a la izquierda, en blanco (`#app-version`), solo el número (ej.: `v1.01`). En cada cambio que se mergea, subir 0.01 y avisarle al usuario el número nuevo.
+- **Fuentes propias**: Montserrat, Dosis, Roboto, Inter, Oswald y Permanent Marker salen de `/fuentes/fuentes.css` (carpeta `fuentes/` del repo `CI-COTO/ci-coto.github.io`), no de Google Fonts: hay computadoras que bloquean gstatic.com y las piezas salían en Times. No volver a enlazar Google Fonts.
 
 ## Menú común: `plataforma.js` + `plataforma.css` (v1.01)
 - Lo cargan las cuatro páginas (Inicio y las tres apps) con rutas absolutas `/plataforma.css` y `/plataforma.js`, y llaman a `Plataforma.montar({...})`. **Un cambio acá cambia el menú de todas**: probar las cuatro antes de mergear.

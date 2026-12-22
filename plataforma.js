@@ -144,10 +144,13 @@
   function datosReu() {
     return listar(FS.pla, 'reunion').then(function (docs) {
       var H = hoy(), lim = masDias(H, DIAS_AVISO), yo = miNombre().toLowerCase(), desde = Date.now() - DIAS_AVISO * 864e5, tareas = [], avisos = [];
+      docs = docs.map(function (d) { var t = null; try { t = JSON.parse(d.json); } catch (e) {} return { id: d.id, t: t }; });
+      /* las tareas pendientes se copian a la reunión siguiente (campo de): cuenta solo la copia más nueva */
+      var pasadas = {}; docs.forEach(function (d) { if (d.t && d.t.de) pasadas[d.t.de] = 1; });
       docs.forEach(function (d) {
-        var t; try { t = JSON.parse(d.json); } catch (e) { return; }
+        var t = d.t;
         if (!t || !t.nombre) return;
-        var pend = (t.piezas || []).filter(function (p) { return p.estado !== 'Lista' && String(p.pieza || '').trim(); });
+        var pend = pasadas[d.id] ? [] : (t.piezas || []).filter(function (p) { return p.estado !== 'Lista' && String(p.pieza || '').trim(); });
         if (pend.length) {
           var fs = pend.map(function (p) { return p.limite; }).filter(esFecha).sort();
           var f = fs.length ? fs[0] : (esFecha(t.limite) ? t.limite : '');

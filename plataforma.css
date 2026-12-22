@@ -1,7 +1,7 @@
 /* Plataforma Somos Coto — menú común (Inicio, Carteleras, Plantillas, Reuniones).
    Lo usan las cuatro páginas: <link rel="stylesheet" href="/plataforma.css"> + <script src="/plataforma.js">.
    Todo lleva el prefijo pf- para no chocar con los estilos de cada app. Sin border-radius. */
-@import url("https://fonts.googleapis.com/css2?family=Dosis:wght@700;800&family=Montserrat:wght@500;600;700;800&display=swap");
+@import url("/fuentes/fuentes.css");
 
 :root{--pf-rojo:#e63631;--pf-osc:#b8201c;--pf-ink:#191919;--pf-sub:#666;--pf-line:#d9dada;--pf-soft:#f4f4f4;--pf-alerta:#fdeceb;
   --pf-car:#e63631;--pf-pla:#1d5fa8;--pf-reu:#23703f;--pf-ancho:250px;--pf-izq:0px;--pf-abajo:0px;--pf-arriba:0px}

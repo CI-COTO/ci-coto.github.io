@@ -21,6 +21,12 @@ Un solo `index.html` estático, sin build. Junta lo pendiente de las tres apps h
 - También ubica la versión de cada app (`#app-version`, `#pl-version`) abajo a la izquierda, en blanco.
 - Los datos (contadores, avisos) se leen acá y se mandan a la página con el evento `pf:datos` (el Inicio arma sus tarjetas con eso).
 
+## Mails (beta, v0.01): `mails/index.html` + `mails/eml.js`
+- Imágenes + links → `.eml` para Outlook, con las imágenes adentro (cid), así no depende de la carpeta interna de Coto. Todo pasa en el navegador: no sube ni guarda nada. No subir al repo ejemplos con links internos.
+- Estructura probada en el Outlook de Coto: `X-Unsent: 1` (abre como borrador) y `multipart/related` con el HTML como **cuerpo** (nunca adjunto). No usar `data:` en el HTML: Outlook no lo muestra.
+- Se puede sumar un `.html` viejo: toma el orden, los links y los textos, y empareja las imágenes por nombre. Avisa links internos, imágenes faltantes y textos vacíos.
+- Está en beta: aparece en el menú (lista `BETA` de `plataforma.js`) y se abre solo con el usuario "Jony". Es un nombre sin contraseña: esconde, no protege. Para habilitarla a todos, pasarla de `BETA` a `APPS` y sacar `acceso()`. Tiene su propia versión (`#app-version`).
+
 ## Qué muestra (solo lectura, por la API REST de Firestore)
 - **Carteleras** (proyecto `calendario-cartelera`, colección `comunicaciones`): lo mismo que avisa Teams: falta SUBIR (atrasadas, hoy y próximos 7 días) y hay que DAR DE BAJA (publicadas, no bajadas, con `fechaHasta` vencida o en los próximos 7 días). También cuántas están en pantalla.
 - **Plantillas** (proyecto `plantillasform`, colección `envios`): los envíos nuevos solo se pueden leer con la sesión de Jony que se abre en Plantillas (`gastlyos.envSes`, mismo navegador); "nuevo" = no está en `gastlyos.envVistos`. Sin esa sesión la tarjeta no muestra número.

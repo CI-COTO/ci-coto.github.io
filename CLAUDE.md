@@ -21,6 +21,14 @@ Un solo `index.html` estático, sin build. Junta lo pendiente de las tres apps h
 - También ubica la versión de cada app (`#app-version`, `#pl-version`) abajo a la izquierda, en blanco.
 - Los datos (contadores, avisos) se leen acá y se mandan a la página con el evento `pf:datos` (el Inicio arma sus tarjetas con eso).
 
+## Mails (beta, v0.01): `mails/index.html` + `mails/mails.js` + `mails/eml.js`
+- Se sube el **diseño entero** (sin cortar), se marcan los botones arrastrando sobre él y se pone el link de cada uno. Al bajar, `cortar()` parte el diseño en filas (una por botón, una por tramo entre botones) y `eml.js` arma el `.eml` con las imágenes adentro (cid). Los botones ocupan todo el ancho: no hay dos lado a lado.
+- También entra un mail viejo (`.html` + sus imágenes): se unen en un solo diseño y las que tenían link quedan como botón. Varias imágenes sin `.html` se unen por orden de nombre.
+- Medidas en px del mail (600 de ancho máximo); si el diseño mide 1200 o más, se guarda al doble (`k = 2`) para que se vea nítido. Los tramos muy altos se parten porque el Outlook clásico los recorta. Más de 2,5 MB pasa a JPG.
+- Borradores y Archivados viven en IndexedDB (`somoscoto-mails`) de ese navegador; nada se sube. Bajar el `.eml` lo pasa a Archivados. No subir al repo ejemplos con links internos.
+- Estructura probada en el Outlook de Coto: `X-Unsent: 1` (abre como borrador) y `multipart/related` con el HTML como **cuerpo** (nunca adjunto). No usar `data:` en el mail: Outlook no lo muestra (el `.html` que se baja sí lo usa, es para verlo en el navegador).
+- Está en beta: aparece en el menú (lista `BETA` de `plataforma.js`) y se abre solo con el usuario "Jony". Es un nombre sin contraseña: esconde, no protege. Para habilitarla a todos, pasarla de `BETA` a `APPS` y sacar `acceso()`. Tiene su propia versión (`#app-version`).
+
 ## Qué muestra (solo lectura, por la API REST de Firestore)
 - **Carteleras** (proyecto `calendario-cartelera`, colección `comunicaciones`): lo mismo que avisa Teams: falta SUBIR (atrasadas, hoy y próximos 7 días) y hay que DAR DE BAJA (publicadas, no bajadas, con `fechaHasta` vencida o en los próximos 7 días). También cuántas están en pantalla.
 - **Plantillas** (proyecto `plantillasform`, colección `envios`): los envíos nuevos solo se pueden leer con la sesión de Jony que se abre en Plantillas (`gastlyos.envSes`, mismo navegador); "nuevo" = no está en `gastlyos.envVistos`. Sin esa sesión la tarjeta no muestra número.

@@ -33,7 +33,8 @@ html.pf-off .pf-side,html.pf-off .pf-subbar{display:none!important}
 .pf-nv.pf-on{background:#fff;color:var(--pf-rojo)}
 .pf-nv:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .pf-n{margin-left:auto;background:#fff;color:var(--pf-rojo);font-size:11px;font-weight:800;padding:1px 7px}
-.pf-n:empty{display:none}
+.pf-n:empty,.pf-nv[hidden]{display:none!important}
+.pf-beta{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border:1px solid currentColor}
 .pf-nv.pf-on .pf-n{background:var(--pf-rojo);color:#fff}
 .pf-sep{height:1px;background:rgba(255,255,255,.35);margin:8px 4px}
 .pf-subs{display:flex;flex-direction:column;margin:2px 0 8px;border-left:2px solid rgba(255,255,255,.45);margin-left:20px}
@@ -58,7 +59,7 @@ html.pf-off .pf-side,html.pf-off .pf-subbar{display:none!important}
 html.pf-mini .pf-side{padding:16px 10px 30px;align-items:center}
 html.pf-mini .pf-cab{flex-direction:column;margin-bottom:12px}
 html.pf-mini .pf-bell{margin-left:0}
-html.pf-mini .pf-brand,html.pf-mini .pf-lbl,html.pf-mini .pf-yo-t,html.pf-mini .pf-subs{display:none}
+html.pf-mini .pf-brand,html.pf-mini .pf-lbl,html.pf-mini .pf-yo-t,html.pf-mini .pf-subs,html.pf-mini .pf-beta{display:none}
 html.pf-mini .pf-menu{align-items:center}
 html.pf-mini .pf-nv{width:48px;padding:0;justify-content:center}
 html.pf-mini .pf-nv .pf-n{position:absolute;right:-6px;top:-4px;font-size:10px;padding:0 5px;margin:0;border:1px solid var(--pf-rojo)}
@@ -144,8 +145,8 @@ html.pf-on:not(.pf-off) #app-version,html.pf-on:not(.pf-off) #pl-version{positio
   .pf-yo,html.pf-mini .pf-yo{margin:0;padding:0;border:0;width:auto}
   .pf-yo-t,html.pf-mini .pf-yo-t{display:none}
   .pf-av{width:38px;height:38px}
-  .pf-menu,html.pf-mini .pf-menu{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--pf-rojo);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.12);align-items:stretch}
-  .pf-sep,.pf-subs,html.pf-mini .pf-sep{display:none}
+  .pf-menu,html.pf-mini .pf-menu{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--pf-rojo);display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.12);align-items:stretch}
+  .pf-sep,.pf-subs,html.pf-mini .pf-sep,.pf-beta{display:none}
   .pf-nv,html.pf-mini .pf-nv{width:auto;flex-direction:column;justify-content:center;gap:3px;font-size:11px;min-height:56px;padding:4px 2px;text-align:center}
   .pf-lbl,html.pf-mini .pf-lbl{display:block}
   .pf-nv .pf-n,html.pf-mini .pf-nv .pf-n{position:absolute;top:3px;right:calc(50% - 26px);font-size:10px;padding:0 5px;margin:0;border:1px solid var(--pf-rojo)}

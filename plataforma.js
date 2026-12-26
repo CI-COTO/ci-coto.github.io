@@ -10,8 +10,9 @@
   if (window.Plataforma) return;
   var SRC = document.currentScript && document.currentScript.src;
   var BASE = SRC ? new URL('./', SRC).pathname : '/';
-  var URL_APP = { ini: BASE, car: BASE + 'carteleras/', pla: BASE + 'plantillas/', reu: BASE + 'reuniones/' };
+  var URL_APP = { ini: BASE, car: BASE + 'carteleras/', pla: BASE + 'plantillas/', reu: BASE + 'reuniones/', mai: BASE + 'mails/' };
   var APPS = [['car', 'Carteleras'], ['pla', 'Plantillas'], ['reu', 'Reuniones']];
+  var BETA = [['mai', 'Mails']];   // en prueba: solo se ven con el usuario Jony (es un nombre sin contraseña: esconde, no protege)
   var FS = {
     car: { p: 'calendario-cartelera', k: 'AIzaSyDjwOMahzo3jvxkSLShUV4YR4lXpnh26Jg' },
     pla: { p: 'plantillasform', k: 'AIzaSyCGicwHMaEWCeNmM1GU8G6qH-o5D4R_c5U' }
@@ -41,7 +42,8 @@
     ini: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     car: '<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     pla: '<rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M9 9v12"/>',
-    reu: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'
+    reu: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    mai: '<rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/>'
   };
   function ico(n) { var s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'pf-ico'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICOS[n]; return s; }
 
@@ -189,6 +191,7 @@
     menu.append(nv('ini', 'Inicio'), h('div', { className: 'pf-sep' }));
     el.subs = h('div', { className: 'pf-subs', role: 'group', 'aria-label': 'Secciones' });
     APPS.forEach(function (a) { menu.append(nv(a[0], a[1])); if (cfg.app === a[0]) menu.append(el.subs); });
+    BETA.forEach(function (a) { var b = nv(a[0], a[1]); b.append(h('span', { className: 'pf-beta', textContent: 'Beta' })); menu.append(b); if (cfg.app === a[0]) menu.append(el.subs); });
     el.av = h('button', { type: 'button', className: 'pf-av', title: 'Cambiar tu foto de perfil', 'aria-label': 'Cambiar tu foto de perfil', onclick: function () { abrirFotos(false); } });
     el.nom = h('b');
     el.cam = h('button', { type: 'button', className: 'pf-cam', textContent: 'Cambiar', onclick: cambiarNombre });
@@ -267,6 +270,8 @@
     document.documentElement.classList.toggle('pf-off', off);
     var subs = leerSubs(), fs = JSON.stringify(subs);
     if (fs !== firmaSubs) { firmaSubs = fs; pintarSubs(subs); }
+    var beta = miNombre().toLowerCase() === 'jony';
+    BETA.forEach(function (a) { if (el.nv[a[0]].hidden === beta) el.nv[a[0]].hidden = !beta; });
     var fy = miNombre() + '|' + miAvatar();
     if (fy !== firmaYo) { firmaYo = fy; pintarYo(); }
     medir();
@@ -357,7 +362,7 @@
   }
 
   window.Plataforma = {
-    /* opciones: app ('ini'|'car'|'pla'|'reu'), subs {sel, id(b), label(b), n(b), activo(b), filtro(b)},
+    /* opciones: app ('ini'|'car'|'pla'|'reu'|'mai'), subs {sel, id(b), label(b), n(b), activo(b), filtro(b)},
        ocultarSi() (por ej. mientras se ve la pantalla de ingreso), cambiarNombre(), pedirNombre (Inicio) */
     montar: function (opciones) {
       if (montado) return;

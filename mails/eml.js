@@ -50,5 +50,5 @@
     });
     return out.concat('', '--' + lim + '--', '').join('\r\n');
   }
-  raiz.Eml = { armar: armar, html: html, medidas: medidas, revisarLink: revisarLink };
+  raiz.Eml = { b64: b64, armar: armar, html: html, medidas: medidas, revisarLink: revisarLink };
 })(window);

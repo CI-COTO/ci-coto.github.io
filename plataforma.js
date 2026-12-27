@@ -498,6 +498,7 @@
   function armarBienvenida() {
     var logo = h('span', { className: 'pf-logo pf-logo-g', role: 'img', 'aria-label': 'Somos COTO' });
     logo.style.setProperty('--pf-logo', 'url("' + BASE + 'plantillas/logos/somos-coto-rojo.svg")');
+    el.bLogo = logo;
     /* primera vez */
     el.bFoto = h('span', { className: 'pf-av pf-av-xl' });
     el.bFotos = h('div', { className: 'pf-b-fotos', role: 'group', 'aria-label': 'Fotos' });
@@ -543,12 +544,48 @@
     el.iIn.value = el.bIn.value; setTimeout(function () { el.iIn.focus(); }, 0);
     perfilListar().then(sugerir, function () {});
   }
+  /* v2.0: el logo de la bienvenida es el Somos COTO animado (el mismo de Valores, en vector, ciclo de 5 s).
+     Hasta que carga, o si falla, queda el logo fijo. */
+  var logoA = { cv: null, ctx: null, cargando: false, corre: false, t0: 0 };
+  function logoAnimar() {
+    if (!el.bLogo) return;
+    if (!window.SomosCotoAnimado) {
+      if (logoA.cargando) return;
+      logoA.cargando = true;
+      var sc = document.createElement('script');
+      sc.src = BASE + 'valores/somos-coto-animado.js';
+      sc.onload = function () { logoAnimar(); };
+      document.head.appendChild(sc);
+      return;
+    }
+    if (!logoA.cv) {
+      logoA.cv = h('canvas', { className: 'pf-logo-cv', 'aria-hidden': 'true' });
+      el.bLogo.appendChild(logoA.cv);
+      el.bLogo.classList.add('pf-logo-anim');
+      logoA.ctx = logoA.cv.getContext && logoA.cv.getContext('2d');
+      if (!logoA.ctx) { logoA.cv.remove(); logoA.cv = null; el.bLogo.classList.remove('pf-logo-anim'); return; }
+      logoA.t0 = performance.now();
+    }
+    if (logoA.corre) return;
+    logoA.corre = true;
+    var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (function cuadro(now) {
+      if (el.bien.hidden) { logoA.corre = false; return; }
+      var cv = logoA.cv, r = window.devicePixelRatio || 1, w = Math.round(cv.clientWidth * r), hh = Math.round(cv.clientHeight * r);
+      if (w && hh) {
+        if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; }
+        logoA.ctx.clearRect(0, 0, w, hh);
+        SomosCotoAnimado.dibujar(logoA.ctx, quieto ? 0 : (now - logoA.t0) / 1000, { x: w / 2, y: hh / 2, tamano: Math.min(w, hh) * 0.665, color: '#ffffff' });
+      }
+      requestAnimationFrame(cuadro);
+    })(performance.now());
+  }
   function abrirBienvenida(cancelable) {
     bien.av = miAvatar(); bien.col = miColor(); el.bIn.value = miNombre();
-    el.bNo.hidden = !cancelable; el.bien.hidden = false; pasoPrimera();
+    el.bNo.hidden = !cancelable; el.bien.hidden = false; pasoPrimera(); logoAnimar();
     setTimeout(function () { el.bIn.focus(); }, 0);
   }
-  function abrirIngreso(cancelable) { el.bNo.hidden = !cancelable; el.bien.hidden = false; el.bIn.value = ''; pasoIngreso(); }
+  function abrirIngreso(cancelable) { el.bNo.hidden = !cancelable; el.bien.hidden = false; el.bIn.value = ''; pasoIngreso(); logoAnimar(); }
   function empezar() {
     var n = el.bIn.value.trim().slice(0, 40);
     if (!n) { el.bErr.textContent = 'Escribí tu nombre para empezar.'; el.bErr.hidden = false; el.bIn.focus(); return; }

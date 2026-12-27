@@ -88,7 +88,7 @@ function fila(m) {
 function pintarInicio() {
   $('editor').hidden = true; $('inicio').hidden = false;
   const nuevo = vista === 'nuevo', T = { borrador: 'Borradores', archivado: 'Archivados' };
-  $('tit').replaceChildren(nuevo ? 'Mails' : T[vista], h('span', { className: 'beta', textContent: 'Beta' }));
+  $('tit').replaceChildren(nuevo ? 'Mails (HTML)' : T[vista], h('span', { className: 'beta', textContent: 'Beta' }));
   $('baj').textContent = nuevo ? 'Subí el diseño, marcá los botones y bajá el mail listo para Outlook.' : 'Se guardan solo en este navegador.';
   $('zona').hidden = !nuevo; $('listas').className = 'dos' + (nuevo ? '' : ' una');
   $('listas').replaceChildren(...(nuevo ? ['borrador', 'archivado'] : [vista]).map(v => {

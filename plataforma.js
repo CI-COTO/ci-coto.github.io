@@ -270,7 +270,8 @@
   function armar() {
     var html = document.documentElement;
     html.classList.add('pf-on');
-    if (leer(MINI_K, false)) html.classList.add('pf-mini');
+    /* v2.0: en la compu el menú queda siempre abierto (contraído, las secciones pasaban a una barra arriba) */
+    html.classList.remove('pf-mini');
 
     el.ham = h('button', { type: 'button', className: 'pf-btn pf-ham', onclick: plegar }, ico('ham'));
     var logo = h('span', { className: 'pf-logo', role: 'img', 'aria-label': 'Somos COTO' });
@@ -294,7 +295,7 @@
     el.ayuda = h('a', { className: 'pf-ayu' + (cfg.app === 'ayu' ? ' pf-on' : ''), href: URL_APP.ayu, title: '¿Cómo se usa?' }, [ico('ayu'), h('span', { className: 'pf-lbl', textContent: '¿Cómo se usa?' })]);
     if (cfg.app === 'ayu') el.ayuda.setAttribute('aria-current', 'page');
     el.arcos = h('span', { className: 'pf-arcos', 'aria-hidden': 'true' });
-    el.side = h('aside', { className: 'pf-side', 'aria-label': 'Menú de la plataforma' }, [el.arcos, h('div', { className: 'pf-cab' }, [el.brand]), menu, h('div', { className: 'pf-pie' }, [el.ayuda, el.ham])]);
+    el.side = h('aside', { className: 'pf-side', 'aria-label': 'Menú de la plataforma' }, [el.arcos, h('div', { className: 'pf-cab' }, [el.brand]), menu, h('div', { className: 'pf-pie' }, [el.ayuda])]);
     el.subbar = h('div', { className: 'pf-subbar', role: 'group', 'aria-label': 'Secciones' });
 
     /* usuario: botón (foto + nombre) y su menú */
@@ -350,7 +351,6 @@
     window.addEventListener('storage', function (e) {
       if (e.key === NOM_K || e.key === AV_K || e.key === COL_K) { sync(); avisarPerfil(); }
       if (e.key === LEIDOS_K) pintarAvisos();
-      if (e.key === MINI_K) { html.classList.toggle('pf-mini', !!leer(MINI_K, false)); pintarHam(); }
     });
     if (celu.addEventListener) celu.addEventListener('change', function () { colocar(); medir(); });
     pintarHam();

@@ -422,7 +422,9 @@
   var arribaAntes = -1;
   function medir() {
     var off = document.documentElement.classList.contains('pf-off');
-    var a = off ? 0 : (getComputedStyle(el.side).position === 'static' ? el.side.offsetHeight : 0) + el.top.offsetHeight + el.subbar.offsetHeight;
+    /* v2.0: se mide hasta el borde de abajo de la última barra (con su margen), así no tapa el contenido aunque las barras tengan aire */
+    var abajo = function (e) { if (!e || !e.offsetHeight) return 0; var r = e.getBoundingClientRect(); return r.bottom + window.scrollY + (parseFloat(getComputedStyle(e).marginBottom) || 0); };
+    var a = off ? 0 : Math.round(Math.max(getComputedStyle(el.side).position === 'fixed' ? 0 : abajo(el.side), abajo(el.top), abajo(el.subbar)));
     if (a !== arribaAntes) { arribaAntes = a; document.documentElement.style.setProperty('--pf-arriba', a + 'px'); }
   }
   function programar() { if (pend) return; pend = true; requestAnimationFrame(sync); }
@@ -585,6 +587,7 @@
       el.nLista.append(h('div', { className: 'pf-ntw' }, [
         h('a', { className: 'pf-nt' + (L[a.k] ? '' : ' pf-nuevo'), href: URL_APP[a.app], onclick: function () { marcar([a.k]); } }, [
           h('span', { className: 'pf-bar', style: 'background:' + COL[a.app] }),
+          h('span', { className: 'pf-nic pf-nic-' + a.app + (/baja/i.test(a.txt) ? ' pf-nic-baja' : /atrasad|vencid|trabad/i.test(a.txt) ? ' pf-nic-mal' : ''), 'aria-hidden': 'true' }, [ico(a.app)]),
           h('div', {}, [h('span', { className: 'pf-tag pf-t-' + a.app, textContent: ETQ[a.app] }), h('b', { textContent: a.txt }), h('span', { className: 'pf-cu', textContent: cuando(a.t) })])
         ]),
         /* v2.0: la cruz borra el aviso; queda guardado en el perfil junto con los leídos */

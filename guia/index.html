@@ -71,7 +71,7 @@ body.una section.app:not(.ver){display:none}
 <h3 id="c-entrar">Entrar</h3>
 <p>La plataforma no usa contraseña: se entra con el nombre. Es un solo usuario para todas las herramientas, así que con escribirlo una vez en una compu alcanza.</p>
 <ul>
-<li>La primera vez se elige la foto, el nombre y un color en una sola pantalla. Si ya creaste tu cuenta en otra compu o navegador, tocás <b>Ya tengo cuenta</b> y escribís solo tu nombre.</li>
+<li>La primera vez se elige la foto, el nombre y un color en una sola pantalla. Si ya creaste tu cuenta en otra compu o navegador, tocás <b>Ya tengo cuenta</b> y escribís solo tu nombre. Si al empezar o al cambiar tu nombre ya hay una cuenta igual, la plataforma te pregunta si es tuya: nunca se pisa la de otra persona.</li>
 </ul>
 <div class="pair"><div class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1440 1024"><style>
 @keyframes fA{0%,100%{transform:translate(0px,0px)}50%{transform:translate(10px,-16px)}}
@@ -1009,7 +1009,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{if(links.includes(a))retur
 window.addEventListener('hashchange',()=>{const t=document.querySelector(location.hash);const s=t&&t.closest('section.app');if(s){verSec(s.id,false);if(t===s)window.scrollTo(0,0)}});
 {const t=location.hash&&document.querySelector(location.hash);const s=t&&t.closest('section.app');verSec(s?s.id:secs[0].id,false);if(t&&t!==s)setTimeout(()=>t.scrollIntoView(),50);else{const arriba=()=>window.scrollTo({top:0,behavior:'instant'});arriba();window.addEventListener('load',()=>{arriba();setTimeout(arriba,60)},{once:true})}}
 </script>
-<script src="/plataforma.js?v=2.01"></script>
+<script src="/plataforma.js?v=2.02"></script>
 <script>Plataforma.montar({app:'ayu'});</script>
-<div id="app-version" aria-label="Versión de la página">v2.03</div>
+<div id="app-version" aria-label="Versión de la página">v2.04</div>
 </body></html>

@@ -5,8 +5,8 @@
 const $ = id => document.getElementById(id), h = Plataforma.util.h;
 const ANCHO = 600, MINIMO = 12, TROZO = 1500;   // el Outlook clásico recorta imágenes muy altas: lo que no es botón se parte
 let M = null, vista = 'nuevo', lista = [], urlDis = '';   // M: {id, estado, nombre, asunto, texto, w, h, k, img:Blob, mini, z:[{a,b,l,t}], u, bajado}
-const JONY = () => { try { return String(JSON.parse(localStorage.getItem('gastlyos.miNombre') || '""')).trim().toLowerCase() === 'jony'; } catch (e) { return false; } };
-function acceso() { const si = JONY(); $('app').hidden = !si; $('no').hidden = si; }
+/* Desde la v2.0 la usan todos: ya no se esconde según el usuario. */
+function acceso() { $('app').hidden = false; $('no').hidden = true; }
 function avisar(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(avisar.t); avisar.t = setTimeout(() => { $('toast').hidden = true; }, 5000); }
 
 /* ===== guardado en este navegador */
@@ -207,11 +207,11 @@ document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => ir(b.
 const conArchivos = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
 addEventListener('dragover', e => { if (conArchivos(e)) { e.preventDefault(); document.body.classList.add('arrastra'); } });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('arrastra'); });
-addEventListener('drop', e => { if (!conArchivos(e)) return; e.preventDefault(); document.body.classList.remove('arrastra'); if (JONY()) entrar(e.dataTransfer.files); });
+addEventListener('drop', e => { if (!conArchivos(e)) return; e.preventDefault(); document.body.classList.remove('arrastra'); entrar(e.dataTransfer.files); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && reloj) guardar(); });
 addEventListener('pagehide', () => { if (reloj) guardar(); });
 addEventListener('resize', () => { if (M) alto($('texto')); });
 document.addEventListener('pf:nombre', acceso);
 addEventListener('storage', e => { if (e.key === 'gastlyos.miNombre') acceso(); });
-Plataforma.montar({ app: 'mai', pedirNombre: true, subs: { sel: '.tabs button', filtro: JONY, id: b => b.dataset.v, label: b => b.textContent, n: b => b.dataset.n || '', activo: b => b.dataset.v === vista } });
+Plataforma.montar({ app: 'mai', pedirNombre: true, subs: { sel: '.tabs button', id: b => b.dataset.v, label: b => b.textContent, n: b => b.dataset.n || '', activo: b => b.dataset.v === vista } });
 acceso(); ir('nuevo');

@@ -1,31 +1,38 @@
-/* Plataforma Somos Coto — menú común de Inicio, Carteleras, Plantillas y Reuniones.
+/* Plataforma Somos COTO (v2.0) — menú común de Inicio, Carteleras, Reuniones, Plantillas, Valores, Mails y la guía.
    Cada página lo carga desde la raíz (https://ci-coto.github.io/plataforma.js) y llama a Plataforma.montar({...}).
-   Arma el menú lateral (en celular: barra arriba + menú abajo), la campanita de avisos, los contadores,
-   el nombre y la foto (compartidos por localStorage: mismo origen) y la barra de secciones de cada app.
+   Arma el menú lateral (en celular: barra arriba + menú abajo), la barra de arriba con la campanita y el usuario,
+   los contadores, la bienvenida («¡Te damos la bienvenida!» / «Ya tengo cuenta») y la barra de secciones de cada app.
    Las secciones propias de cada app se "espejan": la app deja sus botones (escondidos) y acá se copian
    su texto, su número y cuál está activo; al tocar una sección se hace click en el botón original.
-   Solo lee datos (API REST de Firestore con las claves públicas de cada app web). */
+   Lee los datos de las apps (API REST de Firestore con las claves públicas de cada app web).
+   Lo único que escribe es el perfil de cada persona (perfiles/{clave} en plantillasform: foto, color y avisos leídos).
+   Si la regla de perfiles todavía no está publicada, todo sigue andando con lo guardado en el navegador. */
 (function () {
   'use strict';
   if (window.Plataforma) return;
   var SRC = document.currentScript && document.currentScript.src;
   var BASE = SRC ? new URL('./', SRC).pathname : '/';
-  var URL_APP = { ini: BASE, car: BASE + 'carteleras/', pla: BASE + 'plantillas/', reu: BASE + 'reuniones/', mai: BASE + 'mails/' };
-  var APPS = [['car', 'Carteleras'], ['pla', 'Plantillas'], ['reu', 'Reuniones']];
-  var BETA = [['mai', 'Mails']];   // en prueba: solo se ven con el usuario Jony (es un nombre sin contraseña: esconde, no protege)
+  var VERSION = 'v2.00';
+  var URL_APP = { ini: BASE, car: BASE + 'carteleras/', pla: BASE + 'plantillas/', reu: BASE + 'reuniones/', mai: BASE + 'mails/', val: BASE + 'valores/', ayu: BASE + 'guia/' };
+  var APPS = [['car', 'Carteleras'], ['reu', 'Reuniones'], ['pla', 'Plantillas']];
+  var SOLO_JONY = [['val', 'Valores']];   // solo se ven con el usuario Jony (es un nombre sin contraseña: esconde, no protege)
+  var BETA = [['mai', 'Mails (HTML)']];   // en prueba, para todos desde la v2.0 (sus borradores viven en cada navegador)
   var FS = {
     car: { p: 'calendario-cartelera', k: 'AIzaSyDjwOMahzo3jvxkSLShUV4YR4lXpnh26Jg' },
     pla: { p: 'plantillasform', k: 'AIzaSyCGicwHMaEWCeNmM1GU8G6qH-o5D4R_c5U' }
   };
   var DIAS_AVISO = 7;
-  var NOM_K = 'gastlyos.miNombre', AV_K = 'gastlyos.miAvatar', LEIDOS_K = 'gastlyos.avisosLeidos', MINI_K = 'gastlyos.pfMini';
+  var NOM_K = 'gastlyos.miNombre', AV_K = 'gastlyos.miAvatar', COL_K = 'gastlyos.miColor', LEIDOS_K = 'gastlyos.avisosLeidos', MINI_K = 'gastlyos.pfMini', BIEN_K = 'gastlyos.bienvenidaVista';
   var AVATARES = [['coqui', 'Coqui'], ['rulos', 'Rulos'], ['flequillo', 'Flequillo'], ['bigote-gris', 'Don Bigote'], ['gorra', 'Gorra'], ['anteojos', 'Anteojos'], ['rodete', 'Rodete'], ['traje', 'Traje'], ['auriculares', 'Auriculares']];
+  var COLORES = [['#e64535', 'Rojo'], ['#64c6e8', 'Celeste'], ['#7c3c8f', 'Violeta'], ['#65b449', 'Verde'], ['#ee711e', 'Naranja'], ['#fdc62f', 'Amarillo']];
   function avSrc(id) { return BASE + 'reuniones/avatares/' + id + '.jpg'; }
 
   function leer(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function miNombre() { var v = leer(NOM_K, ''); return typeof v === 'string' ? v.trim() : ''; }
   function miAvatar() { var v = leer(AV_K, ''); return AVATARES.some(function (a) { return a[0] === v; }) ? v : ''; }
+  function miColor() { var v = leer(COL_K, ''); return COLORES.some(function (c) { return c[0] === v; }) ? v : ''; }
+  function esJony() { return miNombre().toLowerCase() === 'jony'; }
   function h(tag, props, kids) {
     var el = document.createElement(tag);
     for (var k in props || {}) {
@@ -36,14 +43,26 @@
     return el;
   }
   var SVGNS = 'http://www.w3.org/2000/svg';
+  function arco(cx, cy, r, a0, a1, w) {
+    function p(a) { return (cx + r * Math.cos(a * Math.PI / 180)).toFixed(2) + ' ' + (cy + r * Math.sin(a * Math.PI / 180)).toFixed(2); }
+    return '<path d="M' + p(a0) + ' A' + r + ' ' + r + ' 0 0 1 ' + p(a1) + '" stroke-width="' + w + '"/>';
+  }
   var ICOS = {
     ham: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
-    ini: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
-    car: '<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-    pla: '<rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M9 9v12"/>',
-    reu: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
-    mai: '<rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/>'
+    bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21a2 2 0 0 0 4 0"/>',
+    ini: '<path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/>',
+    car: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    reu: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.9 2.6 2.6 3 5.2"/>',
+    pla: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    mai: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+    val: arco(12, 12, 7.6, 200, 330, 2.3) + arco(12, 12, 11.2, 215, 300, 1.85) + arco(12, 12, 7.6, 20, 150, 2.3) + arco(12, 12, 11.2, 35, 120, 1.85),
+    ayu: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.6V14"/><circle cx="12" cy="17.2" r="1.1" fill="currentColor" stroke="none"/>',
+    chev: '<path d="M6 9l6 6 6-6"/>',
+    foto: '<path d="M3 8h3.5l1.8-2.5h7.4L17.5 8H21v11H3z"/><circle cx="12" cy="13.5" r="3.4"/>',
+    lapiz: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    color: '<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor" stroke="none"/><path d="M12 20.5c-1.5 0-2-1-2-2s1-1.8 2.2-1.8"/>',
+    cambio: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    der: '<path d="M9 5l7 7-7 7"/>'
   };
   function ico(n) { var s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'pf-ico'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICOS[n]; return s; }
 
@@ -169,8 +188,82 @@
     });
   }
 
+  /* ===== perfil en la nube (plantillasform, colección perfiles: {json, u}) */
+  function clave(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+  var PERFIL_CAMBIO_K = 'gastlyos.perfilCambio';
+  var nube = { ok: true, timer: 0, trayendo: false, lista: null };
+  function perfilURL(ruta) { return 'https://firestore.googleapis.com/v1/projects/' + FS.pla.p + '/databases/(default)/documents/' + ruta; }
+  /* null = no existe; lanza error si no se pudo leer (sin regla, sin red) */
+  function perfilLeer(n) {
+    var c = clave(n); if (!c) return Promise.resolve(null);
+    return fetch(perfilURL('perfiles/' + c) + '?key=' + FS.pla.k).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(r.status);
+      return r.json().then(function (d) {
+        var f = campos(d.fields || {}), p = null;
+        try { p = JSON.parse(f.json || 'null'); } catch (e) {}
+        if (!p || typeof p !== 'object') return null;
+        p.u = f.u || ''; return p;
+      });
+    });
+  }
+  function perfilListar() {
+    if (nube.lista) return Promise.resolve(nube.lista);
+    return fetch(perfilURL('perfiles') + '?pageSize=300&mask.fieldPaths=json&key=' + FS.pla.k).then(function (r) {
+      if (!r.ok) throw new Error(r.status); return r.json();
+    }).then(function (j) {
+      nube.lista = (j.documents || []).map(function (d) { var p = null; try { p = JSON.parse(campos(d.fields || {}).json || 'null'); } catch (e) {} return p && p.nombre ? { nombre: String(p.nombre), avatar: p.avatar || '', color: p.color || '' } : null; }).filter(Boolean);
+      return nube.lista;
+    });
+  }
+  function leidosLimpios(L) {
+    var viejo = Date.now() - 60 * 864e5, out = {}, ks = Object.keys(L || {}).filter(function (k) { return typeof L[k] === 'number' && L[k] >= viejo; });
+    ks.sort(function (a, b) { return L[b] - L[a]; }).slice(0, 400).forEach(function (k) { out[k] = L[k]; });
+    return out;
+  }
+  function perfilLocal() { return { nombre: miNombre(), avatar: miAvatar(), color: miColor(), leidos: leidosLimpios(leer(LEIDOS_K, {})) }; }
+  function perfilSubir() {
+    clearTimeout(nube.timer); nube.timer = 0;
+    var p = perfilLocal(), c = clave(p.nombre); if (!c || !nube.ok) return Promise.resolve(false);
+    var u = new Date().toISOString();
+    return fetch(perfilURL('perfiles/' + c) + '?key=' + FS.pla.k, { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(p) }, u: { stringValue: u } } }) }).then(function (r) {
+      if (r.status === 403 || r.status === 400) nube.ok = false;   // la regla todavía no está publicada: queda en el navegador
+      return r.ok;
+    }, function () { return false; });
+  }
+  function perfilProgramar() { guardar(PERFIL_CAMBIO_K, Date.now()); if (!nube.ok) return; clearTimeout(nube.timer); nube.timer = setTimeout(perfilSubir, 1500); }
+  /* une lo del navegador con lo de la nube: foto y color, lo más nuevo; avisos leídos, la suma de los dos */
+  function perfilAplicar(p, reemplazar) {
+    if (!p) return false;
+    var cambio = false, local = leer(PERFIL_CAMBIO_K, 0), nuevoAllá = Date.parse(p.u || '') > local;
+    if (p.avatar && AVATARES.some(function (a) { return a[0] === p.avatar; }) && (reemplazar || nuevoAllá || !miAvatar()) && p.avatar !== miAvatar()) { guardar(AV_K, p.avatar); cambio = true; }
+    if (p.color && COLORES.some(function (c) { return c[0] === p.color; }) && (reemplazar || nuevoAllá || !miColor()) && p.color !== miColor()) { guardar(COL_K, p.color); cambio = true; }
+    var L = reemplazar ? {} : leer(LEIDOS_K, {}), R = p.leidos || {}, antes = JSON.stringify(leidosLimpios(L));
+    for (var k in R) if (typeof R[k] === 'number' && !(L[k] >= R[k])) L[k] = R[k];
+    L = leidosLimpios(L);
+    if (JSON.stringify(L) !== antes || reemplazar) { guardar(LEIDOS_K, L); cambio = true; }
+    return cambio;
+  }
+  function perfilTraer() {
+    var n = miNombre(); if (!n || nube.trayendo) return;
+    nube.trayendo = true;
+    perfilLeer(n).then(function (p) {
+      nube.trayendo = false;
+      if (perfilAplicar(p, false)) { sync(); pintarAvisos(); avisarPerfil(); }
+      var loc = perfilLocal();
+      if (!p || p.avatar !== loc.avatar || p.color !== loc.color || JSON.stringify(leidosLimpios(p.leidos || {})) !== JSON.stringify(loc.leidos)) perfilSubir();
+    }, function () { nube.trayendo = false; });
+  }
+  function avisarPerfil() {
+    var c = miColor() || '#e64535';
+    document.documentElement.style.setProperty('--pf-yo', c);
+    document.dispatchEvent(new CustomEvent('pf:perfil', { detail: { nombre: miNombre(), avatar: miAvatar(), color: miColor() } }));
+  }
+
   /* ===== estado */
   var cfg = null, el = {}, datos = null, avisos = [], cargando = false, firmaSubs = '', firmaYo = '', pend = false, montado = false;
+  var celu = window.matchMedia ? window.matchMedia('(max-width:820px)') : { matches: false, addEventListener: function () {} };
 
   function armar() {
     var html = document.documentElement;
@@ -178,9 +271,11 @@
     if (leer(MINI_K, false)) html.classList.add('pf-mini');
 
     el.ham = h('button', { type: 'button', className: 'pf-btn pf-ham', onclick: plegar }, ico('ham'));
-    el.brand = h('a', { className: 'pf-brand', href: URL_APP.ini }, ['Somos Coto', h('small', { textContent: 'Diseño & Contenidos' })]);
+    var logo = h('span', { className: 'pf-logo', role: 'img', 'aria-label': 'Somos COTO' });
+    logo.style.setProperty('--pf-logo', 'url("' + BASE + 'plantillas/logos/somos-coto-rojo.svg")');
+    el.brand = h('a', { className: 'pf-brand', href: URL_APP.ini, title: 'Inicio' }, [logo, h('small', { textContent: 'Comunicación Interna' })]);
     el.bellN = h('em', { hidden: true });
-    el.bell = h('button', { type: 'button', className: 'pf-btn pf-bell', 'aria-expanded': 'false', 'aria-label': 'Avisos', title: 'Avisos', onclick: function (e) { e.stopPropagation(); abrirAvisos(el.noti.hidden); } }, [ico('bell'), el.bellN]);
+    el.bell = h('button', { type: 'button', className: 'pf-btn pf-bell', 'aria-expanded': 'false', 'aria-label': 'Avisos', title: 'Avisos', onclick: function (e) { e.stopPropagation(); abrirMenuYo(false); abrirAvisos(el.noti.hidden); } }, [ico('bell'), el.bellN]);
     var menu = h('div', { className: 'pf-menu', role: 'navigation', 'aria-label': 'Apps' });
     el.nv = {};
     function nv(app, lbl) {
@@ -188,42 +283,80 @@
       if (cfg.app === app) a.setAttribute('aria-current', 'page');
       el.nv[app] = a; return a;
     }
-    menu.append(nv('ini', 'Inicio'), h('div', { className: 'pf-sep' }));
     el.subs = h('div', { className: 'pf-subs', role: 'group', 'aria-label': 'Secciones' });
+    menu.append(nv('ini', 'Inicio'));
     APPS.forEach(function (a) { menu.append(nv(a[0], a[1])); if (cfg.app === a[0]) menu.append(el.subs); });
-    BETA.forEach(function (a) { var b = nv(a[0], a[1]); b.append(h('span', { className: 'pf-beta', textContent: 'Beta' })); menu.append(b); if (cfg.app === a[0]) menu.append(el.subs); });
-    el.av = h('button', { type: 'button', className: 'pf-av', title: 'Cambiar tu foto de perfil', 'aria-label': 'Cambiar tu foto de perfil', onclick: function () { abrirFotos(false); } });
-    el.nom = h('b');
-    el.cam = h('button', { type: 'button', className: 'pf-cam', textContent: 'Cambiar', onclick: cambiarNombre });
-    var yo = h('div', { className: 'pf-yo' }, [el.av, h('div', { className: 'pf-yo-t' }, [el.nom, el.cam])]);
-    el.side = h('aside', { className: 'pf-side', 'aria-label': 'Menú de la plataforma' }, [h('div', { className: 'pf-cab' }, [el.ham, el.brand, el.bell]), menu, yo]);
+    SOLO_JONY.forEach(function (a) { var b = nv(a[0], a[1]); b.append(h('span', { className: 'pf-etq', textContent: 'Solo vos' })); b.hidden = !esJony(); menu.append(b); if (cfg.app === a[0]) menu.append(el.subs); });
+    menu.append(h('div', { className: 'pf-sep' }));
+    BETA.forEach(function (a) { var b = nv(a[0], a[1]); b.append(h('span', { className: 'pf-etq', textContent: 'Beta' })); menu.append(b); if (cfg.app === a[0]) menu.append(el.subs); });
+    el.ayuda = h('a', { className: 'pf-ayu' + (cfg.app === 'ayu' ? ' pf-on' : ''), href: URL_APP.ayu, title: '¿Cómo se usa?' }, [ico('ayu'), h('span', { className: 'pf-lbl', textContent: '¿Cómo se usa?' })]);
+    if (cfg.app === 'ayu') el.ayuda.setAttribute('aria-current', 'page');
+    el.arcos = h('span', { className: 'pf-arcos', 'aria-hidden': 'true' });
+    el.side = h('aside', { className: 'pf-side', 'aria-label': 'Menú de la plataforma' }, [el.arcos, h('div', { className: 'pf-cab' }, [el.brand]), menu, h('div', { className: 'pf-pie' }, [el.ayuda, el.ham])]);
     el.subbar = h('div', { className: 'pf-subbar', role: 'group', 'aria-label': 'Secciones' });
+
+    /* usuario: botón (foto + nombre) y su menú */
+    el.av = h('span', { className: 'pf-av' });
+    el.nom = h('b', { className: 'pf-yo-n' });
+    el.yo = h('button', { type: 'button', className: 'pf-yo', 'aria-haspopup': 'true', 'aria-expanded': 'false', title: 'Tu perfil', onclick: function (e) { e.stopPropagation(); abrirAvisos(false); abrirMenuYo(el.umenu.hidden); } }, [el.av, el.nom, ico('chev')]);
+    el.uAv = h('span', { className: 'pf-av pf-av-g' });
+    el.uNom = h('b');
+    function op(icono, txt, fn) { return h('button', { type: 'button', className: 'pf-u-op', role: 'menuitem', onclick: function () { abrirMenuYo(false); fn(); } }, [h('span', { className: 'pf-u-i' }, ico(icono)), h('span', { textContent: txt })]); }
+    el.umenu = h('div', { className: 'pf-umenu', hidden: true, role: 'menu', 'aria-label': 'Tu perfil' }, [
+      h('div', { className: 'pf-u-cab' }, [el.uAv, h('div', {}, [el.uNom, h('small', { textContent: 'Tu perfil' })])]),
+      h('div', { className: 'pf-u-ops' }, [op('foto', 'Cambiar foto', function () { abrirFotos(false); }), op('color', 'Cambiar color', abrirColores), op('lapiz', 'Cambiar nombre', cambiarNombre), op('cambio', 'Cambiar de usuario', function () { abrirIngreso(true); })])
+    ]);
+    el.top = h('div', { className: 'pf-top' });
+    colocar();
 
     el.leerTodo = h('button', { type: 'button', textContent: 'Marcar todo como leído', onclick: function () { marcar(avisos.map(function (a) { return a.k; })); } });
     el.nLista = h('div');
     el.noti = h('div', { className: 'pf-noti', hidden: true, role: 'dialog', 'aria-label': 'Avisos' }, [h('h2', {}, ['Avisos', el.leerTodo]), el.nLista]);
 
+    /* cambiar nombre */
     el.nIn = h('input', { className: 'pf-in', type: 'text', maxLength: 40, autocomplete: 'name', autocapitalize: 'words', enterKeyHint: 'go', id: 'pf-nom-in', onkeydown: function (e) { if (e.key === 'Enter') guardarNombre(); } });
     el.nNo = h('button', { type: 'button', className: 'pf-no', textContent: 'Cancelar', onclick: function () { el.nombre.hidden = true; } });
-    el.nombre = h('div', { className: 'pf-capa pf-nombre', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pf-nom-t' },
-      h('div', { className: 'pf-caja' }, [h('h2', { id: 'pf-nom-t', textContent: '¿Cómo te llamás?' }), h('p', { textContent: 'Es el mismo nombre en Carteleras, Plantillas y Reuniones. Queda guardado en este navegador.' }),
+    el.nombre = h('div', { className: 'pf-capa pf-velo', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pf-nom-t' },
+      h('div', { className: 'pf-caja' }, [h('h2', { id: 'pf-nom-t', textContent: 'Cambiar nombre' }), h('p', { textContent: 'Es el mismo nombre en toda la plataforma. Tu foto, tu color y tus avisos leídos pasan al nombre nuevo.' }),
         h('label', { htmlFor: 'pf-nom-in', textContent: 'Tu nombre' }), el.nIn, h('div', { className: 'pf-bots' }, [el.nNo, h('button', { type: 'button', className: 'pf-ok', textContent: 'Listo', onclick: guardarNombre })])]));
+    /* fotos */
     el.fTit = h('h2', { id: 'pf-f-t' });
     el.fGrilla = h('div', { className: 'pf-f-grilla' });
-    el.fNo = h('button', { type: 'button', className: 'pf-f-no', onclick: cerrarFotos });
-    el.fotos = h('div', { className: 'pf-capa pf-fotos', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pf-f-t' },
-      h('div', { className: 'pf-f-caja' }, [el.fTit, h('p', { textContent: 'Se ve en el menú de las tres apps.' }), el.fGrilla, el.fNo]));
+    el.fNo = h('button', { type: 'button', className: 'pf-no', onclick: cerrarFotos });
+    el.fotos = h('div', { className: 'pf-capa pf-velo', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pf-f-t' },
+      h('div', { className: 'pf-caja pf-caja-a' }, [el.fTit, h('p', { textContent: 'Se ve en el menú y en las tareas de Reuniones.' }), el.fGrilla, h('div', { className: 'pf-bots pf-bots-d' }, [el.fNo])]));
+    /* colores */
+    el.cGrilla = h('div', { className: 'pf-colores' });
+    el.colores = h('div', { className: 'pf-capa pf-velo', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pf-c-t' },
+      h('div', { className: 'pf-caja' }, [h('h2', { id: 'pf-c-t', textContent: 'Elegí tu color' }), h('p', { textContent: 'Se usa en tu inicial, en el borde de tu foto y en tus tareas de Reuniones.' }), el.cGrilla,
+        h('div', { className: 'pf-bots pf-bots-d' }, [h('button', { type: 'button', className: 'pf-no', textContent: 'Cerrar', onclick: function () { el.colores.hidden = true; } })])]));
+    armarBienvenida();
     el.toast = h('div', { className: 'pf-toast', hidden: true, role: 'status' });
 
-    document.body.prepend(el.side, el.subbar);
-    document.body.append(el.noti, el.nombre, el.fotos, el.toast);
-    document.addEventListener('click', function (e) { if (!el.noti.hidden && !el.noti.contains(e.target)) abrirAvisos(false); });
+    document.body.prepend(el.side, el.top, el.subbar);
+    document.body.append(el.noti, el.umenu, el.nombre, el.fotos, el.colores, el.bien, el.toast);
+    document.addEventListener('click', function (e) {
+      if (!el.noti.hidden && !el.noti.contains(e.target)) abrirAvisos(false);
+      if (!el.umenu.hidden && !el.umenu.contains(e.target)) abrirMenuYo(false);
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (!el.fotos.hidden) cerrarFotos(); else if (!el.nombre.hidden) el.nombre.hidden = true; else if (!el.noti.hidden) { abrirAvisos(false); el.bell.focus(); }
+      if (!el.fotos.hidden) cerrarFotos(); else if (!el.colores.hidden) el.colores.hidden = true; else if (!el.nombre.hidden) el.nombre.hidden = true;
+      else if (!el.bien.hidden && el.bNo && !el.bNo.hidden) el.bien.hidden = true;
+      else if (!el.umenu.hidden) { abrirMenuYo(false); el.yo.focus(); } else if (!el.noti.hidden) { abrirAvisos(false); el.bell.focus(); }
     });
-    window.addEventListener('storage', function (e) { if (e.key === NOM_K || e.key === AV_K) sync(); if (e.key === LEIDOS_K) pintarAvisos(); if (e.key === MINI_K) { html.classList.toggle('pf-mini', !!leer(MINI_K, false)); pintarHam(); } });
+    window.addEventListener('storage', function (e) {
+      if (e.key === NOM_K || e.key === AV_K || e.key === COL_K) { sync(); avisarPerfil(); }
+      if (e.key === LEIDOS_K) pintarAvisos();
+      if (e.key === MINI_K) { html.classList.toggle('pf-mini', !!leer(MINI_K, false)); pintarHam(); }
+    });
+    if (celu.addEventListener) celu.addEventListener('change', function () { colocar(); medir(); });
     pintarHam();
+  }
+  /* la campanita y el usuario van arriba a la derecha; en celular, en la barra roja */
+  function colocar() {
+    if (celu.matches) el.side.querySelector('.pf-cab').append(el.bell, el.yo);
+    else el.top.append(el.bell, el.yo);
   }
   function pintarHam() {
     var mini = document.documentElement.classList.contains('pf-mini');
@@ -257,11 +390,15 @@
       }));
     });
   }
+  function fotoEn(cont, n, a) {
+    cont.replaceChildren(a ? h('img', { src: avSrc(a), alt: '' }) : h('span', { textContent: n.charAt(0).toUpperCase() || '?' }));
+    cont.classList.toggle('pf-ini', !a);
+  }
   function pintarYo() {
     var n = miNombre(), a = miAvatar();
-    el.nom.textContent = n || 'Sin nombre';
-    el.cam.textContent = n ? 'Cambiar' : 'Poné tu nombre';
-    el.av.replaceChildren(a ? h('img', { src: avSrc(a), alt: '' }) : (n.charAt(0).toUpperCase() || '?'));
+    el.nom.textContent = n || 'Entrar';
+    el.uNom.textContent = n || 'Sin nombre';
+    fotoEn(el.av, n, a); fotoEn(el.uAv, n, a);
   }
   function sync() {
     pend = false;
@@ -270,35 +407,47 @@
     document.documentElement.classList.toggle('pf-off', off);
     var subs = leerSubs(), fs = JSON.stringify(subs);
     if (fs !== firmaSubs) { firmaSubs = fs; pintarSubs(subs); }
-    var beta = miNombre().toLowerCase() === 'jony';
-    BETA.forEach(function (a) { if (el.nv[a[0]].hidden === beta) el.nv[a[0]].hidden = !beta; });
-    var fy = miNombre() + '|' + miAvatar();
-    if (fy !== firmaYo) { firmaYo = fy; pintarYo(); }
+    var jony = esJony();
+    SOLO_JONY.forEach(function (a) { if (el.nv[a[0]].hidden === jony) el.nv[a[0]].hidden = !jony; });
+    var fy = miNombre() + '|' + miAvatar() + '|' + miColor();
+    if (fy !== firmaYo) { firmaYo = fy; pintarYo(); document.documentElement.style.setProperty('--pf-yo', miColor() || '#e64535'); }
     medir();
   }
-  /* --pf-arriba: lo que ocupan arriba la barra roja (celular) y la barra de secciones, para las apps con contenido fijo (Plantillas) */
+  /* --pf-arriba: lo que ocupan arriba la barra roja (celular), la barra del usuario y la de secciones, para las apps con contenido fijo (Plantillas) */
   var arribaAntes = -1;
   function medir() {
     var off = document.documentElement.classList.contains('pf-off');
-    var a = off ? 0 : (getComputedStyle(el.side).position === 'static' ? el.side.offsetHeight : 0) + el.subbar.offsetHeight;
+    var a = off ? 0 : (getComputedStyle(el.side).position === 'static' ? el.side.offsetHeight : 0) + el.top.offsetHeight + el.subbar.offsetHeight;
     if (a !== arribaAntes) { arribaAntes = a; document.documentElement.style.setProperty('--pf-arriba', a + 'px'); }
   }
   function programar() { if (pend) return; pend = true; requestAnimationFrame(sync); }
 
-  /* ===== nombre y foto */
+  /* ===== menú del usuario */
+  function abrirMenuYo(si) {
+    el.umenu.hidden = !si; el.yo.setAttribute('aria-expanded', String(si));
+    if (si) {
+      var r = el.yo.getBoundingClientRect();
+      el.umenu.style.top = Math.round(r.bottom + 10) + 'px';
+      el.umenu.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
+      el.umenu.querySelector('.pf-u-op').focus({ preventScroll: true });
+    }
+  }
+
+  /* ===== nombre, foto y color */
   function cambiarNombre() {
     if (cfg.cambiarNombre) { cfg.cambiarNombre(); return; }
-    abrirNombre(true);
-  }
-  function abrirNombre(cancelable) {
-    el.nIn.value = miNombre(); el.nNo.hidden = !cancelable; el.nombre.hidden = false;
+    if (!miNombre()) { abrirBienvenida(true); return; }
+    el.nIn.value = miNombre(); el.nNo.hidden = false; el.nombre.hidden = false;
     setTimeout(function () { el.nIn.focus(); }, 0);
+  }
+  function ponerNombre(n) {
+    var antes = miNombre(); guardar(NOM_K, n); sync(); avisarPerfil();
+    document.dispatchEvent(new CustomEvent('pf:nombre', { detail: n }));
+    if (antes.toLowerCase() !== n.toLowerCase()) cargar();
   }
   function guardarNombre() {
     var n = el.nIn.value.trim().slice(0, 40); if (!n) { el.nIn.focus(); return; }
-    var antes = miNombre(); guardar(NOM_K, n); el.nombre.hidden = true; sync();
-    document.dispatchEvent(new CustomEvent('pf:nombre', { detail: n }));
-    if (antes.toLowerCase() !== n.toLowerCase()) cargar();
+    el.nombre.hidden = true; ponerNombre(n); perfilProgramar();
   }
   function abrirFotos(primera) {
     var yo = miAvatar();
@@ -306,19 +455,121 @@
     el.fNo.textContent = primera ? 'Ahora no' : 'Cancelar';
     el.fGrilla.replaceChildren.apply(el.fGrilla, AVATARES.map(function (a) {
       return h('button', { type: 'button', className: 'pf-f-op' + (a[0] === yo ? ' pf-on' : ''), 'aria-label': a[1], title: a[1], 'aria-pressed': String(a[0] === yo), onclick: function () {
-        guardar(AV_K, a[0]); cerrarFotos(); sync(); avisar('Listo, ya tenés tu foto');
+        guardar(AV_K, a[0]); cerrarFotos(); sync(); avisarPerfil(); perfilProgramar(); avisar('Listo, ya tenés tu foto');
       } }, h('img', { src: avSrc(a[0]), alt: '', width: 256, height: 256 }));
     }));
     el.fotos.hidden = false;
     (el.fGrilla.querySelector('.pf-on') || el.fGrilla.querySelector('button')).focus({ preventScroll: true });
   }
-  function cerrarFotos() { guardar('gastlyos.fotoVista', true); try { localStorage.setItem('reunion.fotoVista', '1'); } catch (e) {} el.fotos.hidden = true; el.av.focus({ preventScroll: true }); }
+  function cerrarFotos() { guardar('gastlyos.fotoVista', true); try { localStorage.setItem('reunion.fotoVista', '1'); } catch (e) {} el.fotos.hidden = true; }
+  function botonesColor(cont, elegido, alElegir) {
+    cont.replaceChildren.apply(cont, COLORES.map(function (c) {
+      var b = h('button', { type: 'button', className: 'pf-col' + (c[0] === elegido ? ' pf-on' : ''), 'aria-label': c[1], title: c[1], 'aria-pressed': String(c[0] === elegido), onclick: function () { alElegir(c[0]); } });
+      b.style.setProperty('--c', c[0]); return b;
+    }));
+  }
+  function abrirColores() {
+    function pintar() { botonesColor(el.cGrilla, miColor(), function (c) { guardar(COL_K, c); sync(); avisarPerfil(); perfilProgramar(); pintar(); el.cGrilla.querySelector('.pf-on').focus(); }); }
+    pintar(); el.colores.hidden = false;
+    (el.cGrilla.querySelector('.pf-on') || el.cGrilla.querySelector('button')).focus({ preventScroll: true });
+  }
   function avisar(t) { el.toast.textContent = t; el.toast.hidden = false; clearTimeout(avisar.t); avisar.t = setTimeout(function () { el.toast.hidden = true; }, 3500); }
+
+  /* ===== bienvenida (primera vez) e ingreso (ya tengo cuenta) */
+  var bien = { av: '', col: '' };
+  function armarBienvenida() {
+    var logo = h('span', { className: 'pf-logo pf-logo-g', role: 'img', 'aria-label': 'Somos COTO' });
+    logo.style.setProperty('--pf-logo', 'url("' + BASE + 'plantillas/logos/somos-coto-rojo.svg")');
+    /* primera vez */
+    el.bFoto = h('span', { className: 'pf-av pf-av-xl' });
+    el.bFotos = h('div', { className: 'pf-b-fotos', role: 'group', 'aria-label': 'Fotos' });
+    el.bIn = h('input', { className: 'pf-in', type: 'text', maxLength: 40, autocomplete: 'name', autocapitalize: 'words', placeholder: '¿Cómo te llamamos?', id: 'pf-b-in', oninput: pintarFotoBien, onkeydown: function (e) { if (e.key === 'Enter') empezar(); } });
+    el.bCols = h('div', { className: 'pf-colores pf-colores-c', role: 'group', 'aria-label': 'Colores' });
+    el.bErr = h('p', { className: 'pf-err', hidden: true });
+    el.bPrimera = h('div', { className: 'pf-b-paso' }, [
+      h('h2', { textContent: '¡Te damos la bienvenida!' }),
+      h('div', { className: 'pf-b-foto' }, [el.bFoto, h('div', {}, [h('b', { textContent: 'Seleccionar foto' }), h('span', { textContent: 'Elegí una de las fotos de abajo.' })])]),
+      el.bFotos,
+      h('label', { htmlFor: 'pf-b-in', textContent: 'Tu nombre' }), el.bIn,
+      h('div', { className: 'pf-b-col' }, [h('b', { textContent: 'Elegí tu color' }), h('span', { textContent: 'Se usa en tu inicial y en el borde de tu foto' })]), el.bCols, el.bErr,
+      h('button', { type: 'button', className: 'pf-ok pf-ok-g', onclick: empezar }, [h('span', { textContent: 'Empezar' }), ico('der')]),
+      h('button', { type: 'button', className: 'pf-alt', textContent: 'Ya tengo cuenta', onclick: function () { pasoIngreso(); } }),
+      h('p', { className: 'pf-b-nota', textContent: 'Lo podés cambiar cuando quieras desde tu perfil.' })
+    ]);
+    /* ya tengo cuenta */
+    el.iIn = h('input', { className: 'pf-in pf-in-r', type: 'text', maxLength: 40, autocomplete: 'name', autocapitalize: 'words', id: 'pf-i-in', oninput: sugerir, onkeydown: function (e) { if (e.key === 'Enter') entrar(); } });
+    el.iSug = h('div', { className: 'pf-sug', hidden: true });
+    el.iErr = h('p', { className: 'pf-err', hidden: true });
+    el.iOk = h('button', { type: 'button', className: 'pf-ok pf-ok-g', onclick: entrar }, [h('span', { textContent: 'Entrar' }), ico('der')]);
+    el.bIngreso = h('div', { className: 'pf-b-paso', hidden: true }, [
+      h('h2', { textContent: '¡Qué bueno verte de nuevo!' }), h('p', { className: 'pf-b-sub', textContent: 'Escribí tu nombre para entrar.' }),
+      h('label', { htmlFor: 'pf-i-in', textContent: 'Tu nombre' }), el.iIn, el.iSug, el.iErr, el.iOk,
+      h('p', { className: 'pf-b-otra' }, ['¿Es tu primera vez? ', h('button', { type: 'button', className: 'pf-link', textContent: 'Crear cuenta', onclick: function () { pasoPrimera(); } })])
+    ]);
+    el.bNo = h('button', { type: 'button', className: 'pf-b-x', 'aria-label': 'Cerrar', title: 'Cerrar', textContent: '×', onclick: function () { el.bien.hidden = true; } });
+    el.bien = h('div', { className: 'pf-capa pf-bien', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tu cuenta' },
+      h('div', { className: 'pf-b-int' }, [logo, h('div', { className: 'pf-b-caja' }, [el.bNo, el.bPrimera, el.bIngreso])]));
+  }
+  function pintarFotoBien() { fotoEn(el.bFoto, el.bIn.value.trim(), bien.av); el.bFoto.style.setProperty('--c', bien.col || '#e64535'); }
+  function pasoPrimera() {
+    el.bPrimera.hidden = false; el.bIngreso.hidden = true; el.bErr.hidden = true;
+    el.bFotos.replaceChildren.apply(el.bFotos, AVATARES.map(function (a) {
+      return h('button', { type: 'button', className: 'pf-b-op' + (a[0] === bien.av ? ' pf-on' : ''), 'aria-label': a[1], title: a[1], 'aria-pressed': String(a[0] === bien.av), onclick: function () { bien.av = a[0]; pasoPrimera(); el.bFotos.querySelector('.pf-on').focus(); } }, h('img', { src: avSrc(a[0]), alt: '' }));
+    }));
+    botonesColor(el.bCols, bien.col, function (c) { bien.col = c; pasoPrimera(); el.bCols.querySelector('.pf-on').focus(); });
+    pintarFotoBien();
+  }
+  function pasoIngreso() {
+    el.bPrimera.hidden = true; el.bIngreso.hidden = false; el.iErr.hidden = true; el.iSug.hidden = true;
+    el.iIn.value = el.bIn.value; setTimeout(function () { el.iIn.focus(); }, 0);
+    perfilListar().then(sugerir, function () {});
+  }
+  function abrirBienvenida(cancelable) {
+    bien.av = miAvatar(); bien.col = miColor(); el.bIn.value = miNombre();
+    el.bNo.hidden = !cancelable; el.bien.hidden = false; pasoPrimera();
+    setTimeout(function () { el.bIn.focus(); }, 0);
+  }
+  function abrirIngreso(cancelable) { el.bNo.hidden = !cancelable; el.bien.hidden = false; el.bIn.value = ''; pasoIngreso(); }
+  function empezar() {
+    var n = el.bIn.value.trim().slice(0, 40);
+    if (!n) { el.bErr.textContent = 'Escribí tu nombre para empezar.'; el.bErr.hidden = false; el.bIn.focus(); return; }
+    guardar(AV_K, bien.av || ''); guardar(COL_K, bien.col || '');
+    if (n.toLowerCase() !== miNombre().toLowerCase()) guardar(LEIDOS_K, {});
+    guardar(BIEN_K, true); el.bien.hidden = true; ponerNombre(n);
+    /* si ese nombre ya tenía perfil, se suman sus avisos leídos; la foto y el color son los que acaba de elegir */
+    perfilLeer(n).then(function (p) { if (p) { perfilAplicar({ leidos: p.leidos, u: '' }, false); pintarAvisos(); } perfilProgramar(); }, function () { perfilProgramar(); });
+    if (!bien.av) setTimeout(function () { abrirFotos(true); }, 300);
+  }
+  function sugerir() {
+    var q = clave(el.iIn.value), l = nube.lista || [];
+    var m = q ? l.filter(function (p) { var c = clave(p.nombre); return c.indexOf(q) === 0 && c !== q; }).slice(0, 4) : [];
+    el.iSug.replaceChildren.apply(el.iSug, m.map(function (p) {
+      var f = h('span', { className: 'pf-av' }); fotoEn(f, p.nombre, AVATARES.some(function (a) { return a[0] === p.avatar; }) ? p.avatar : ''); f.style.setProperty('--c', p.color || '#e64535');
+      return h('button', { type: 'button', className: 'pf-sug-op', onclick: function () { el.iIn.value = p.nombre; el.iSug.hidden = true; entrar(); } }, [f, h('span', {}, ['¿Sos ', h('b', { textContent: p.nombre }), '?'])]);
+    }));
+    el.iSug.hidden = !m.length;
+  }
+  function entrar() {
+    var n = el.iIn.value.trim().slice(0, 40);
+    if (!n) { el.iErr.textContent = 'Escribí tu nombre para entrar.'; el.iErr.hidden = false; el.iIn.focus(); return; }
+    el.iOk.disabled = true; el.iErr.hidden = true;
+    function listo(p) {
+      el.iOk.disabled = false;
+      var otro = n.toLowerCase() !== miNombre().toLowerCase();
+      if (otro) { guardar(AV_K, ''); guardar(COL_K, ''); guardar(LEIDOS_K, {}); guardar(PERFIL_CAMBIO_K, 0); }
+      if (p) { perfilAplicar(p, true); n = String(p.nombre || n).slice(0, 40); }
+      guardar(BIEN_K, true); el.bien.hidden = true; ponerNombre(n); pintarAvisos();
+      avisar(p ? '¡Hola de nuevo, ' + n + '!' : 'Entraste como ' + n + '.');
+      if (!p) perfilProgramar();
+    }
+    perfilLeer(n).then(listo, function () { listo(null); });
+  }
 
   /* ===== avisos */
   var ETQ = { car: 'Cartelera', pla: 'Plantilla', reu: 'Reunión' }, COL = { car: 'var(--pf-car)', pla: 'var(--pf-pla)', reu: 'var(--pf-reu)' };
   function leidos() { return leer(LEIDOS_K, {}); }
   function pintarAvisos() {
+    if (!el.bellN) return;
     var L = leidos(), nuevos = avisos.filter(function (a) { return !L[a.k]; }).length;
     el.bellN.hidden = !nuevos; el.bellN.textContent = nuevos > 99 ? '99+' : nuevos;
     el.bell.setAttribute('aria-label', nuevos ? 'Avisos: ' + nuevos + (nuevos === 1 ? ' nuevo' : ' nuevos') : 'Avisos');
@@ -334,12 +585,15 @@
   }
   function marcar(ks) {
     var L = leidos(); ks.forEach(function (k) { L[k] = Date.now(); });
-    var viejo = Date.now() - 60 * 864e5; for (var k in L) if (L[k] < viejo) delete L[k];
-    guardar(LEIDOS_K, L); pintarAvisos();
+    guardar(LEIDOS_K, leidosLimpios(L)); pintarAvisos(); perfilProgramar();
   }
   function abrirAvisos(si) {
     el.noti.hidden = !si; el.bell.setAttribute('aria-expanded', String(si));
-    if (si) (el.noti.querySelector('.pf-nt.pf-nuevo') || el.leerTodo).focus({ preventScroll: true });
+    if (si) {
+      if (!celu.matches) { var r = el.bell.getBoundingClientRect(); el.noti.style.top = Math.round(r.bottom + 10) + 'px'; el.noti.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px'; }
+      else { el.noti.style.top = ''; el.noti.style.right = ''; }
+      (el.noti.querySelector('.pf-nt.pf-nuevo') || el.leerTodo).focus({ preventScroll: true });
+    }
   }
 
   /* ===== datos de las tres apps */
@@ -362,22 +616,25 @@
   }
 
   window.Plataforma = {
-    /* opciones: app ('ini'|'car'|'pla'|'reu'|'mai'), subs {sel, id(b), label(b), n(b), activo(b), filtro(b)},
-       ocultarSi() (por ej. mientras se ve la pantalla de ingreso), cambiarNombre(), pedirNombre (Inicio) */
+    /* opciones: app ('ini'|'car'|'pla'|'reu'|'mai'|'val'|'ayu'), subs {sel, id(b), label(b), n(b), activo(b), filtro(b)},
+       ocultarSi() (por ej. mientras se ve la pantalla de ingreso), cambiarNombre(), pedirNombre (Inicio: muestra la bienvenida si no hay nombre) */
     montar: function (opciones) {
       if (montado) return;
       cfg = opciones || {}; cfg.app = cfg.app || 'ini';
-      armar(); montado = true; sync(); pintarAvisos();
+      armar(); montado = true; sync(); pintarAvisos(); avisarPerfil();
       new MutationObserver(programar).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
-      if (cfg.pedirNombre && !miNombre()) abrirNombre(false);
-      cargar();
+      if (cfg.pedirNombre && !miNombre()) abrirBienvenida(false);
+      cargar(); perfilTraer();
       window.addEventListener('resize', programar);
       setInterval(function () { if (!document.hidden) cargar(); }, 60000);
-      document.addEventListener('visibilitychange', function () { if (!document.hidden) { cargar(); sync(); } });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { cargar(); sync(); perfilTraer(); } else if (nube.timer) perfilSubir(); });
+      window.addEventListener('pagehide', function () { if (nube.timer) perfilSubir(); });
     },
     actualizar: function () { sync(); cargar(); },
     datos: function () { return datos; },
     abrirFotos: abrirFotos,
-    util: { cuando: cuando, diaCorto: diaCorto, h: h, url: URL_APP }
+    perfil: function () { return { nombre: miNombre(), avatar: miAvatar(), color: miColor() || '#e64535' }; },
+    version: VERSION,
+    util: { cuando: cuando, diaCorto: diaCorto, h: h, url: URL_APP, avatar: avSrc, ico: ico }
   };
 })();

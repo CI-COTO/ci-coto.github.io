@@ -397,3 +397,16 @@ html:has(.pf-capa:not([hidden])),html:has(.pf-capa:not([hidden])) body{overflow:
   .pf-bien.pf-b-ing .pf-bd4{left:22px;bottom:70px;width:16px;height:16px;background:rgba(255,255,255,.3)}
   .pf-bien.pf-b-ing .pf-bd5,.pf-bien.pf-b-ing .pf-bd6{display:none}
 }
+/* v2.0: barra de desplazamiento en el rojo Somos COTO, en todas las páginas y en todo lo que se desplaza (blanca sobre el menú rojo).
+   :where() no suma especificidad: las barras que una página esconde a propósito siguen escondidas */
+:where(html.pf-on){scrollbar-color:var(--pf-rojo) #ececec;scrollbar-width:thin}
+:where(html.pf-on) *{scrollbar-color:var(--pf-rojo) transparent;scrollbar-width:thin}
+:where(html.pf-on) :is(.pf-side,.pf-side *,.pf-bien,.pf-bien *){scrollbar-color:rgba(255,255,255,.6) transparent}
+html.pf-on #os,html.pf-on #os *{scrollbar-color:var(--pf-rojo) transparent!important}
+@supports not (scrollbar-color:red blue){
+  html.pf-on ::-webkit-scrollbar{width:10px;height:10px}
+  html.pf-on ::-webkit-scrollbar-track{background:transparent}
+  html.pf-on ::-webkit-scrollbar-thumb{background:var(--pf-rojo);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+  html.pf-on ::-webkit-scrollbar-thumb:hover{background:var(--pf-osc);border:2px solid transparent;background-clip:padding-box}
+  html.pf-on .pf-side ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.6);background-clip:padding-box}
+}

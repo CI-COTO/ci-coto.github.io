@@ -531,7 +531,7 @@
   }
   function pintarFotoBien() { fotoEn(el.bFoto, el.bIn.value.trim(), bien.av); el.bFoto.style.setProperty('--c', bien.col || '#e64535'); }
   function pasoPrimera() {
-    el.bPrimera.hidden = false; el.bIngreso.hidden = true; el.bErr.hidden = true;
+    el.bPrimera.hidden = false; el.bIngreso.hidden = true; el.bErr.hidden = true; el.bien.classList.remove('pf-b-ing');
     el.bFotos.replaceChildren.apply(el.bFotos, AVATARES.map(function (a) {
       return h('button', { type: 'button', className: 'pf-b-op' + (a[0] === bien.av ? ' pf-on' : ''), 'aria-label': a[1], title: a[1], 'aria-pressed': String(a[0] === bien.av), onclick: function () { bien.av = a[0]; pasoPrimera(); el.bFotos.querySelector('.pf-on').focus(); } }, h('img', { src: avSrc(a[0]), alt: '' }));
     }));
@@ -539,7 +539,7 @@
     pintarFotoBien();
   }
   function pasoIngreso() {
-    el.bPrimera.hidden = true; el.bIngreso.hidden = false; el.iErr.hidden = true; el.iSug.hidden = true;
+    el.bPrimera.hidden = true; el.bIngreso.hidden = false; el.iErr.hidden = true; el.iSug.hidden = true; el.bien.classList.add('pf-b-ing');
     el.iIn.value = el.bIn.value; setTimeout(function () { el.iIn.focus(); }, 0);
     perfilListar().then(sugerir, function () {});
   }

@@ -340,3 +340,60 @@ html.pf-on:not(.pf-off) #app-version,html.pf-on:not(.pf-off) #pl-version{positio
 .pf-nt.pf-nuevo::after{content:"";position:absolute;right:46px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--pf-rojo)}
 .pf-ntw:hover .pf-nt.pf-nuevo::after{opacity:0}
 .pf-nx{right:16px!important}
+/* v2.0: con la bienvenida o un cuadro abierto, la página de atrás no se mueve ni muestra su barra; y los estilos de cada página (por ej. el subrayado de los h2 de la guía) no entran en los cuadros */
+html:has(.pf-capa:not([hidden])),html:has(.pf-capa:not([hidden])) body{overflow:hidden!important}
+.pf-capa h2::before,.pf-capa h2::after,.pf-capa h3::before,.pf-capa h3::after{content:none!important;display:none!important}
+/* v2.0: círculos sueltos del fondo (mismos lugares que en los bocetos), detrás de todo el contenido */
+.pf-fondo{display:none}
+@media (min-width:821px){
+  html.pf-on .pf-fondo{display:block;position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+  .pf-fondo i{position:absolute;border-radius:50%;animation:pfFlotar 9s ease-in-out infinite}
+  .pf-f1{width:240px;height:240px;right:-40px;top:20px;background:#e4e4e4}
+  .pf-f2{width:18px;height:18px;right:13px;top:321px;border:2.5px solid var(--pf-rojo);box-sizing:border-box;animation-delay:-2s}
+  .pf-f3{width:9px;height:9px;right:4px;top:333px;background:var(--pf-rojo);animation-delay:-4s}
+  .pf-f4{width:180px;height:180px;left:calc(var(--pf-izq) + 222px);bottom:-76px;background:#f5cfcc;opacity:.8;animation-delay:-5s}
+  .pf-f5{width:60px;height:60px;right:150px;bottom:-6px;border:2px solid #f0a6a2;box-sizing:border-box;animation-delay:-3s}
+  .pf-f6{width:16px;height:16px;left:calc(var(--pf-izq) + 44px);bottom:12px;background:var(--pf-rojo);opacity:.5;animation-delay:-6s}
+}
+@keyframes pfFlotar{50%{transform:translateY(-12px)}}
+@media (prefers-reduced-motion:reduce){.pf-fondo i{animation:none}}
+/* v2.0 (ronda 5): bienvenida como el boceto: logo más grande y círculos sueltos */
+.pf-b-deco{display:none}
+@media (min-width:821px){
+  .pf-logo-g{width:280px;height:280px;margin:-52px 0 -62px}
+  .pf-b-deco{display:block;position:fixed;inset:0;pointer-events:none}
+  .pf-b-deco i{position:absolute;border-radius:50%;animation:pfFlotar 9s ease-in-out infinite}
+  .pf-bd1{left:calc(50% - 155px);top:65px;width:30px;height:30px;border:2px solid rgba(255,255,255,.3)}
+  .pf-bd2{left:calc(50% + 222px);top:102px;width:16px;height:16px;background:rgba(255,255,255,.3);animation-delay:-2s}
+  .pf-bd3{left:calc(50% + 242px);top:172px;width:46px;height:46px;border:2px solid rgba(255,255,255,.3);animation-delay:-4s}
+  .pf-bd4{left:calc(50% - 258px);top:258px;width:10px;height:10px;background:rgba(255,255,255,.3);animation-delay:-6s}
+  .pf-bd5{left:calc(50% - 220px);top:425px;width:20px;height:20px;border:2.5px solid rgba(255,255,255,.35);animation-delay:-3s}
+  .pf-bd6{left:calc(50% + 172px);top:468px;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);animation-delay:-5s}
+}
+@media (min-width:821px) and (max-height:920px){.pf-logo-g{width:120px;height:120px;margin:-14px 0 -18px}}
+@media (min-width:821px) and (min-height:921px){.pf-bien{padding-top:64px}.pf-b-int{gap:34px}}
+/* v2.0 (ronda 5): en el celular los seis nombres de la barra de abajo se leen enteros (también en 360 px) y la etiqueta de versión no tapa nada */
+@media (max-width:820px){
+  .pf-menu,html.pf-mini .pf-menu{gap:0;padding-left:4px;padding-right:4px}
+  .pf-nv,html.pf-mini .pf-nv{font-size:10px;letter-spacing:-.02em;padding:4px 0}
+  .pf-nv.pf-on{font-weight:600}
+  .pf-lbl,html.pf-mini .pf-lbl{overflow:visible;text-overflow:clip}
+  .pf-menu .pf-lbl small{display:none}
+  #app-version,#pl-version{display:none!important}
+}
+@media (max-width:380px){.pf-nv,html.pf-mini .pf-nv{font-size:9.5px}}
+/* v2.0 (ronda 5): «Ya tengo cuenta» como el boceto: tarjeta centrada en alto; en el celular, tarjeta blanca con márgenes sobre el rojo, con el logo grande y círculos */
+@media (min-width:821px){.pf-bien.pf-b-ing{align-items:center;padding-top:36px;padding-bottom:60px}}
+@media (max-width:820px){
+  .pf-bien.pf-b-ing{display:flex;align-items:center;padding:24px 14px 40px}
+  .pf-bien.pf-b-ing .pf-b-int{gap:30px}
+  .pf-bien.pf-b-ing .pf-logo-g{width:250px;height:250px;margin:-50px 0 -56px}
+  .pf-bien.pf-b-ing .pf-b-caja{border-radius:26px;min-height:0;padding:30px 22px 26px}
+  .pf-bien.pf-b-ing .pf-b-deco{display:block;position:fixed;inset:0;pointer-events:none}
+  .pf-bien.pf-b-ing .pf-b-deco i{position:absolute;border-radius:50%}
+  .pf-bien.pf-b-ing .pf-bd1{right:40px;top:70px;width:22px;height:22px;border:2px solid rgba(255,255,255,.35)}
+  .pf-bien.pf-b-ing .pf-bd2{right:30px;top:96px;width:8px;height:8px;background:rgba(255,255,255,.35)}
+  .pf-bien.pf-b-ing .pf-bd3{right:-12px;top:160px;width:62px;height:62px;border:2px solid rgba(255,255,255,.3)}
+  .pf-bien.pf-b-ing .pf-bd4{left:22px;bottom:70px;width:16px;height:16px;background:rgba(255,255,255,.3)}
+  .pf-bien.pf-b-ing .pf-bd5,.pf-bien.pf-b-ing .pf-bd6{display:none}
+}

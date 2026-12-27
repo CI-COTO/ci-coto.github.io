@@ -10,9 +10,31 @@
 (function () {
   'use strict';
   if (window.Plataforma) return;
+  /* v2.01: lo guardado en el navegador se llamaba «gastlyos.*» y ahora es «somoscoto.*». Acá se copian las llaves que comparten las apps
+     (lo propio de Plantillas lo pasa Plantillas). Lo viejo no se borra: si una página vieja que quedó abierta lo cambia después, se vuelve a traer.
+     Va antes que todo lo demás: nadie puede leer el nombre ni la foto antes de esto. */
+  (function () {
+    var VIEJO = 'gastlyos.', NUEVO = 'somoscoto.', MARCA = NUEVO + 'traido', MAPAS = { avisosLeidos: 1, envVistos: 1 };
+    var LLAVES = ['miNombre', 'miAvatar', 'miColor', 'perfilCambio', 'avisosLeidos', 'bienvenidaVista', 'fotoVista', 'pfMini', 'menuMini', 'envSes', 'envVistos'];
+    function huella(t) { var n = 5381; for (var i = 0; i < t.length; i++) n = ((n << 5) + n + t.charCodeAt(i)) | 0; return n; }
+    var L, traido;
+    try { L = window.localStorage; traido = JSON.parse(L.getItem(MARCA) || '{}') || {}; } catch (e) { if (!L) return; traido = {}; }
+    LLAVES.forEach(function (k) {
+      try {
+        var v = L.getItem(VIEJO + k), n = L.getItem(NUEVO + k); if (v === null) return;
+        var m = huella(v); if (traido[k] === m) return;
+        if (n !== null && MAPAS[k]) v = JSON.stringify(Object.assign({}, JSON.parse(v), JSON.parse(n)));   // leídos y vistos: se suman los dos
+        else if (n !== null && traido[k] === undefined) v = n;                                              // nunca se trajo y ya hay uno nuevo: vale el nuevo
+        try { L.setItem(NUEVO + k, v); }
+        catch (e) { var copia = L.getItem(VIEJO + k); L.removeItem(VIEJO + k); try { L.setItem(NUEVO + k, v); } catch (e2) { L.setItem(VIEJO + k, copia); return; } }   // sin lugar para los dos: se muda
+        traido[k] = m;
+      } catch (e) {}
+    });
+    try { if (Object.keys(traido).length) L.setItem(MARCA, JSON.stringify(traido)); } catch (e) {}
+  })();
   var SRC = document.currentScript && document.currentScript.src;
   var BASE = SRC ? new URL('./', SRC).pathname : '/';
-  var VERSION = 'v2.00';
+  var VERSION = 'v2.01';
   var URL_APP = { ini: BASE, car: BASE + 'carteleras/', pla: BASE + 'plantillas/', reu: BASE + 'reuniones/', mai: BASE + 'mails/', val: BASE + 'valores/', ayu: BASE + 'guia/' };
   var APPS = [['car', 'Carteleras'], ['reu', 'Reuniones'], ['pla', 'Plantillas']];
   var SOLO_JONY = [['val', 'Valores']];   // solo se ven con el usuario Jony (es un nombre sin contraseña: esconde, no protege)
@@ -22,7 +44,7 @@
     pla: { p: 'plantillasform', k: 'AIzaSyCGicwHMaEWCeNmM1GU8G6qH-o5D4R_c5U' }
   };
   var DIAS_AVISO = 7;
-  var NOM_K = 'gastlyos.miNombre', AV_K = 'gastlyos.miAvatar', COL_K = 'gastlyos.miColor', LEIDOS_K = 'gastlyos.avisosLeidos', MINI_K = 'gastlyos.pfMini', BIEN_K = 'gastlyos.bienvenidaVista';
+  var NOM_K = 'somoscoto.miNombre', AV_K = 'somoscoto.miAvatar', COL_K = 'somoscoto.miColor', LEIDOS_K = 'somoscoto.avisosLeidos', MINI_K = 'somoscoto.pfMini', BIEN_K = 'somoscoto.bienvenidaVista';
   var AVATARES = [['coqui', 'Coqui'], ['rulos', 'Rulos'], ['flequillo', 'Flequillo'], ['bigote-gris', 'Don Bigote'], ['gorra', 'Gorra'], ['anteojos', 'Anteojos'], ['rodete', 'Rodete'], ['traje', 'Traje'], ['auriculares', 'Auriculares']];
   var COLORES = [['#e64535', 'Rojo'], ['#64c6e8', 'Celeste'], ['#7c3c8f', 'Violeta'], ['#65b449', 'Verde'], ['#ee711e', 'Naranja'], ['#fdc62f', 'Amarillo']];
   function avSrc(id) { return BASE + 'reuniones/avatares/' + id + '.jpg'; }
@@ -145,11 +167,11 @@
   }
   /* Plantillas: los envíos solo se leen con la sesión de Jony que se abre en Plantillas (mismo navegador) */
   function tokenJony() {
-    var s = leer('gastlyos.envSes', null); if (!s || !s.refresh) return Promise.resolve(null);
+    var s = leer('somoscoto.envSes', null); if (!s || !s.refresh) return Promise.resolve(null);
     return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(FS.pla.k), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(s.refresh) })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         if (!j) return null;
-        if (j.refresh_token && j.refresh_token !== s.refresh) guardar('gastlyos.envSes', { refresh: j.refresh_token });
+        if (j.refresh_token && j.refresh_token !== s.refresh) guardar('somoscoto.envSes', { refresh: j.refresh_token });
         return j.id_token || null;
       }, function () { return null; });
   }
@@ -157,7 +179,7 @@
     return tokenJony().then(function (tok) {
       if (!tok) return { jony: false, items: [], avisos: [], n: 0 };
       return listar(FS.pla, 'envios', tok).then(function (docs) {
-        var vistos = leer('gastlyos.envVistos', {});
+        var vistos = leer('somoscoto.envVistos', {});
         var nuevos = docs.filter(function (d) { return !vistos[d.id]; }).sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)); });
         return { jony: true, total: docs.length, n: nuevos.length,
           items: nuevos.map(function (d) { return { nom: d.titulo || d.nombre || 'Sin título', de: d.de || '', t: d.fecha }; }),
@@ -205,7 +227,7 @@
 
   /* ===== perfil en la nube (plantillasform, colección perfiles: {json, u}) */
   function clave(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
-  var PERFIL_CAMBIO_K = 'gastlyos.perfilCambio';
+  var PERFIL_CAMBIO_K = 'somoscoto.perfilCambio';
   var nube = { ok: true, timer: 0, trayendo: false, lista: null };
   function perfilURL(ruta) { return 'https://firestore.googleapis.com/v1/projects/' + FS.pla.p + '/databases/(default)/documents/' + ruta; }
   /* null = no existe; lanza error si no se pudo leer (sin regla, sin red) */
@@ -479,7 +501,7 @@
     el.fotos.hidden = false;
     (el.fGrilla.querySelector('.pf-on') || el.fGrilla.querySelector('button')).focus({ preventScroll: true });
   }
-  function cerrarFotos() { guardar('gastlyos.fotoVista', true); try { localStorage.setItem('reunion.fotoVista', '1'); } catch (e) {} el.fotos.hidden = true; }
+  function cerrarFotos() { guardar('somoscoto.fotoVista', true); try { localStorage.setItem('reunion.fotoVista', '1'); } catch (e) {} el.fotos.hidden = true; }
   function botonesColor(cont, elegido, alElegir) {
     cont.replaceChildren.apply(cont, COLORES.map(function (c) {
       var b = h('button', { type: 'button', className: 'pf-col' + (c[0] === elegido ? ' pf-on' : ''), 'aria-label': c[1], title: c[1], 'aria-pressed': String(c[0] === elegido), onclick: function () { alElegir(c[0]); } });

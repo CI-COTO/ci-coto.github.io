@@ -175,7 +175,7 @@ a.fila:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   </div>
   <p class="estado" id="estado" aria-live="polite"></p>
 </main>
-<script src="plataforma.js"></script>
+<script src="plataforma.js?v=2.01"></script>
 <script>
 'use strict';
 /* Inicio: el menú, la campanita, el usuario y los datos vienen de plataforma.js (compartido con todas las páginas). */
@@ -207,15 +207,15 @@ function pintar(d){
     filas('l-pla',p.items,it=>h('a',{className:'fila',href:url.pla,style:'--b:#1d5fa8'},[h('span',{className:'q'},[h('b',{textContent:it.nom}),h('span',{className:'s',textContent:[it.de,U().cuando(it.t)].filter(Boolean).join(' · ')})]),h('span',{className:'pill p-s',textContent:'Nuevo'})]),'Ya abriste todo lo que te mandaron.',url.pla);}
   $('estado').textContent='Actualizado '+U().cuando(d.cuando)+'. Se actualiza solo cada minuto.';
 }
-function hola(){let n='';try{n=JSON.parse(localStorage.getItem('gastlyos.miNombre')||'""')}catch(e){}$('hola').textContent=n?'¡Hola, '+n+'!':'¡Hola!'}
+function hola(){let n='';try{n=JSON.parse(localStorage.getItem('somoscoto.miNombre')||'""')}catch(e){}$('hola').textContent=n?'¡Hola, '+n+'!':'¡Hola!'}
 document.addEventListener('pf:datos',e=>pintar(e.detail));
 document.addEventListener('pf:nombre',hola);
-window.addEventListener('storage',e=>{if(e.key==='gastlyos.miNombre')hola()});
+window.addEventListener('storage',e=>{if(e.key==='somoscoto.miNombre')hola()});
 $('hoy').textContent=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
 {const d=new Date();$('hoy').dataset.c=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);}
 hola();
 Plataforma.montar({app:'ini',pedirNombre:true});
 </script>
-<div id="app-version" aria-label="Versión de la página">v2.00</div>
+<div id="app-version" aria-label="Versión de la página">v2.01</div>
 </body>
 </html>

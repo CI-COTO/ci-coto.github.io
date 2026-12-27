@@ -272,7 +272,7 @@ h2{font-family:Dosis,sans-serif;font-weight:700;font-size:24px;margin:32px 0 14p
 
 <script src="somos-coto-animado.js"></script>
 <script src="valores-animados.js"></script>
-<script src="/plataforma.js"></script>
+<script src="/plataforma.js?v=2.01"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -391,11 +391,11 @@ async function bajarAnim(k,color){
 document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(b.dataset.dl==='svg')bajarSVG(v);else if(b.dataset.dl==='png')bajarPNG(v);else bajarAnim(v,b.dataset.c)});
 
 /* ===== solo para Jony por ahora */
-function acceso(){let n='';try{n=String(JSON.parse(localStorage.getItem('gastlyos.miNombre')||'""')).trim().toLowerCase()}catch(e){}const si=n==='jony';$('todo').hidden=!si;$('solo').hidden=si}
-document.addEventListener('pf:nombre',acceso);addEventListener('storage',e=>{if(e.key==='gastlyos.miNombre')acceso()});
+function acceso(){let n='';try{n=String(JSON.parse(localStorage.getItem('somoscoto.miNombre')||'""')).trim().toLowerCase()}catch(e){}const si=n==='jony';$('todo').hidden=!si;$('solo').hidden=si}
+document.addEventListener('pf:nombre',acceso);addEventListener('storage',e=>{if(e.key==='somoscoto.miNombre')acceso()});
 acceso();
 Plataforma.montar({app:'val',pedirNombre:true});
 </script>
-<div id="app-version" aria-label="Versión de la página">v2.00</div>
+<div id="app-version" aria-label="Versión de la página">v2.01</div>
 </body>
 </html>

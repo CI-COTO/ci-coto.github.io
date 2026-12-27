@@ -13,9 +13,15 @@ Un solo `index.html` estático, sin build. Junta lo pendiente de las tres apps h
 - **Versión visible**: abajo a la izquierda, en blanco (`#app-version`), solo el número (ej.: `v2.00`). En cada cambio que se mergea, subir 0.01 y avisarle al usuario el número nuevo.
 - **Fuentes propias**: Montserrat, Dosis, Roboto, Inter, Oswald y Permanent Marker salen de `/fuentes/fuentes.css` (carpeta `fuentes/` del repo `CI-COTO/ci-coto.github.io`), no de Google Fonts: hay computadoras que bloquean gstatic.com y las piezas salían en Times. No volver a enlazar Google Fonts.
 
+## Llaves del navegador: `somoscoto.*` (v2.01)
+- Hasta la v2.0 se llamaban `gastlyos.*`. `plataforma.js`, antes que nada, copia las que comparten las apps (lista `LLAVES`) y recuerda en `somoscoto.traido` qué copió: si una página vieja que quedó abierta cambia la llave vieja, se vuelve a traer. Las viejas quedan sin borrar; no escribirlas más.
+- Lo propio de Plantillas (borradores, archivados, formularios, QR) lo muda Plantillas al abrirse. Si se suma una llave compartida que ya existía como `gastlyos.*`, ponerla en `LLAVES`.
+- Las páginas cargan `plataforma.js?v=…` para que el navegador no use una copia vieja: subir ese número cuando una página dependa de un cambio nuevo.
+- **Orden para publicar** si cambia algo compartido: primero este repo y, cuando ya esté en línea, Plantillas y Reuniones.
+
 ## Menú común: `plataforma.js` + `plataforma.css` (v1.01)
 - Lo cargan las cuatro páginas (Inicio y las tres apps) con rutas absolutas `/plataforma.css` y `/plataforma.js`, y llaman a `Plataforma.montar({...})`. **Un cambio acá cambia el menú de todas**: probar las cuatro antes de mergear.
-- Arma: menú lateral rojo (Inicio, Carteleras, Plantillas, Reuniones con contadores), campanita de avisos, nombre y foto (la foto se elige solo al tocar el ícono de la foto, nunca se abre sola; con su propio cuadro "¿Cómo te llamás?" y selector de fotos, salvo que la app pase `cambiarNombre`), botón para contraerlo a íconos (`gastlyos.pfMini`). En celular: barra roja arriba (marca, campanita, foto), barra blanca con las secciones de la app y menú de apps abajo.
+- Arma: menú lateral rojo (Inicio, Carteleras, Plantillas, Reuniones con contadores), campanita de avisos, nombre y foto (la foto se elige solo al tocar el ícono de la foto, nunca se abre sola; con su propio cuadro "¿Cómo te llamás?" y selector de fotos, salvo que la app pase `cambiarNombre`), botón para contraerlo a íconos (`somoscoto.pfMini`). En celular: barra roja arriba (marca, campanita, foto), barra blanca con las secciones de la app y menú de apps abajo.
 - Opciones de `montar`: `app` ('ini' | 'car' | 'pla' | 'reu'); `subs` = cómo espejar las secciones propias de la app (`sel` de sus botones, `id`, `label`, `n`, `activo`): el menú copia texto/número/activo y al tocar hace click en el botón original (que la app deja escondido con `html.pf-on`); `ocultarSi()` (pantallas de ingreso); `cambiarNombre()`; `pedirNombre` (Inicio).
 - Variables CSS para las apps: `--pf-izq` (ancho del menú), `--pf-arriba` (barras de arriba en celular o con el menú contraído), `--pf-abajo` (menú de abajo en celular). Clases en `<html>`: `pf-on`, `pf-mini`, `pf-off` (menú escondido).
 - También ubica la versión de cada app (`#app-version`, `#pl-version`) abajo a la izquierda, en blanco.
@@ -23,7 +29,7 @@ Un solo `index.html` estático, sin build. Junta lo pendiente de las tres apps h
 
 ## v2.0 (26/12/2026)
 - **Menú común** (`plataforma.js` + `plataforma.css`): logo de Somos COTO y «Comunicación Interna» arriba; Inicio, Carteleras, Reuniones, Plantillas, **Valores** (solo con el usuario «Jony», etiqueta «Solo vos») y, separado, **Mails (HTML)** con etiqueta Beta para todos. Abajo, «¿Cómo se usa?» (abre `/guia/`) y el botón para contraer. La campanita y el usuario (foto + nombre, con su menú: Cambiar foto, Cambiar color, Cambiar nombre, Cambiar de usuario) van en una barra arriba a la derecha (`.pf-top`); en celular, en la barra roja. `--pf-arriba` suma esa barra.
-- **Bienvenida** (Inicio, sin nombre): «¡Te damos la bienvenida!» con foto, nombre y color; o «Ya tengo cuenta» (solo el nombre, con sugerencias). Claves nuevas en el navegador: `gastlyos.miColor`, `gastlyos.perfilCambio`, `gastlyos.bienvenidaVista`. Se siguen usando `gastlyos.miNombre`, `gastlyos.miAvatar` y `gastlyos.avisosLeidos`.
+- **Bienvenida** (Inicio, sin nombre): «¡Te damos la bienvenida!» con foto, nombre y color; o «Ya tengo cuenta» (solo el nombre, con sugerencias). Claves nuevas en el navegador: `somoscoto.miColor`, `somoscoto.perfilCambio`, `somoscoto.bienvenidaVista`. Se siguen usando `somoscoto.miNombre`, `somoscoto.miAvatar` y `somoscoto.avisosLeidos`.
 - **Perfil en la nube**: `perfiles/{clave}` en el proyecto `plantillasform`, `{json, u}` como el resto (json = `{nombre, avatar, color, leidos}`; la clave es la de Plantillas: sin tildes, minúsculas y guiones). Guarda foto, color y **avisos leídos**, para que sigan a la persona en cualquier compu. Al abrir se une lo del navegador con lo de la nube (foto y color: lo más nuevo; leídos: la suma, se olvidan a los 60 días, máximo 400). Si la regla no está publicada (403), todo sigue con lo del navegador y no muestra errores. Regla (se publica a mano, dentro de `match /databases/{database}/documents` de `plantillasform`):
 ```
 match /perfiles/{clave} {
@@ -51,16 +57,16 @@ match /perfiles/{clave} {
 
 ## Qué muestra (solo lectura, por la API REST de Firestore)
 - **Carteleras** (proyecto `calendario-cartelera`, colección `comunicaciones`): lo mismo que avisa Teams: falta SUBIR (atrasadas, hoy y próximos 7 días) y hay que DAR DE BAJA (publicadas, no bajadas, con `fechaHasta` vencida o en los próximos 7 días). También cuántas están en pantalla.
-- **Plantillas** (proyecto `plantillasform`, colección `envios`): los envíos nuevos solo se pueden leer con la sesión de Jony que se abre en Plantillas (`gastlyos.envSes`, mismo navegador); "nuevo" = no está en `gastlyos.envVistos`. Sin esa sesión la tarjeta no muestra número.
+- **Plantillas** (proyecto `plantillasform`, colección `envios`): los envíos nuevos solo se pueden leer con la sesión de Jony que se abre en Plantillas (`somoscoto.envSes`, mismo navegador); "nuevo" = no está en `somoscoto.envVistos`. Sin esa sesión la tarjeta no muestra número.
 - **Reuniones** (proyecto `plantillasform`, colección `reunion`, `{json,u}`): tareas con piezas que no están "Lista" y cuya fecha límite más cercana (de las piezas, o la de la tarea) vence en los próximos 7 días o ya venció.
 - Se actualiza al abrir, cada minuto y al volver a la pestaña.
 
 ## Avisos (campanita)
 - Cartelera atrasada, cartelera para subir hoy, cartelera para dar de baja; tarea de Reuniones editada o sumada por otra persona en los últimos 7 días (`por`, `porEl`, `creadoPor`); envío nuevo de Plantillas (solo Jony).
-- Leído/no leído se guarda en el navegador: `gastlyos.avisosLeidos` (se olvida lo leído hace más de 60 días). No hay notificaciones push: solo se ven con la página abierta.
+- Leído/no leído se guarda en el navegador: `somoscoto.avisosLeidos` (se olvida lo leído hace más de 60 días). No hay notificaciones push: solo se ven con la página abierta.
 
 ## Usuario (compartido con las apps)
-- Mismo origen que las tres apps, así que comparten `localStorage`: nombre en `gastlyos.miNombre`, foto en `gastlyos.miAvatar` (imágenes en `/reuniones/avatares/<id>.jpg`).
+- Mismo origen que las tres apps, así que comparten `localStorage`: nombre en `somoscoto.miNombre`, foto en `somoscoto.miAvatar` (imágenes en `/reuniones/avatares/<id>.jpg`).
 - Ícono: `favicon.svg` (cuadrado rojo con casita), `favicon-32.png`, `apple-touch-icon.png`.
 
 ## Cómo probar

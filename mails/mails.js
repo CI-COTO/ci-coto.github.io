@@ -229,6 +229,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && rel
 addEventListener('pagehide', () => { if (reloj) guardar(); });
 addEventListener('resize', () => { if (M) alto($('texto')); });
 document.addEventListener('pf:nombre', acceso);
-addEventListener('storage', e => { if (e.key === 'gastlyos.miNombre') acceso(); });
+addEventListener('storage', e => { if (e.key === 'somoscoto.miNombre') acceso(); });
 Plataforma.montar({ app: 'mai', pedirNombre: true, subs: { sel: '.tabs button', id: b => b.dataset.v, label: b => b.textContent, n: b => b.dataset.n || '', activo: b => b.dataset.v === vista } });
 acceso(); ir('nuevo');

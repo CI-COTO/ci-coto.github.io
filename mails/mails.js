@@ -197,14 +197,22 @@ async function cortar(m) {
 }
 const limpiar = s => String(s).replace(/\.(eml|html?)$/i, '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '').trim().slice(0, 90) || 'mail';
 function descargar(txt, mime, nom) { const a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: mime })), download: nom }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+// Pasa a Archivados el mail que se bajó, aunque mientras se armaba se haya salido del editor. Si lo borraron, no lo revive.
+async function archivar(id) {
+  const t = Date.now(), poner = x => Object.assign(x, { estado: 'archivado', bajado: t, u: t });
+  const estaba = await base('readwrite', s => { const r = s.get(id); r.onsuccess = () => { if (r.result) s.put(poner({ ...r.result })); }; return r; });
+  if (M && M.id === id) { poner(M); vista = 'archivado'; await guardar(); await leerLista(); return true; }
+  await leerLista(); if (!M && vista !== 'nuevo') pintarInicio();
+  return !!estaba;
+}
 async function bajar(eml) {
   const m = M; $('b-eml').disabled = $('b-html').disabled = true;
   try {
     const f = await cortar(m), nom = limpiar(m.nombre);
     if (eml) {
       const t = Eml.armar(m.asunto.trim(), f); descargar(t, 'message/rfc822', nom + '.eml');
-      m.estado = 'archivado'; m.bajado = Date.now(); if (M === m) { vista = 'archivado'; cambio(); await guardar(); } await leerLista();
-      avisar('Bajé ' + nom + '.eml (' + (t.length > 1048576 ? (t.length / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.round(t.length / 1024) + ' KB') + '). Queda en Archivados.');
+      let q; try { q = await archivar(m.id) ? ' Queda en Archivados.' : ''; } catch (e) { q = ' No pude pasarlo a Archivados: sigue en Borradores.'; }
+      avisar('Bajé ' + nom + '.eml (' + (t.length > 1048576 ? (t.length / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.round(t.length / 1024) + ' KB') + ').' + q);
     } else { descargar(Eml.html(f, x => 'data:' + x.img.mime + ';base64,' + Eml.b64(x.img.bytes)), 'text/html', nom + '.html'); avisar('Bajé ' + nom + '.html, para verlo en el navegador. Para Outlook usá el .eml.'); }
   } catch (e) { avisar('No pude armar el archivo. Probá de nuevo.'); }
   if (M === m) revisar();

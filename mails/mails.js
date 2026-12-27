@@ -14,14 +14,14 @@ const bd = new Promise((ok, no) => { try { const r = indexedDB.open('somoscoto-m
 bd.catch(() => {});
 async function base(modo, f) { const d = await bd; return new Promise((ok, no) => { const t = d.transaction('mails', modo), r = f(t.objectStore('mails')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); }); }
 let reloj = 0;
-function estado(t, mal) { $('est').textContent = t; $('est').className = 'est' + (mal ? ' mal' : ''); }
+function estado(t, mal) { if (t === 'Guardado' && M && M.estado === 'borrador') t = 'Borrador guardado'; $('est').textContent = t; $('est').className = 'est' + (mal ? ' mal' : ''); }
 function cambio() { M.u = Date.now(); estado('Guardando…'); clearTimeout(reloj); reloj = setTimeout(guardar, 400); }
 async function guardar() {
   clearTimeout(reloj); reloj = 0; if (!M) return;
   const m = M; try { await base('readwrite', s => s.put(m)); if (!lista.some(x => x.id === m.id)) leerLista(); if (M === m && !reloj) estado('Guardado'); } catch (e) { if (M === m) estado('No se pudo guardar', true); }
 }
 async function leerLista() { try { lista = (await base('readonly', s => s.getAll())).sort((a, b) => b.u - a.u); } catch (e) { lista = []; } contar(); }
-function contar() { for (const v of ['borrador', 'archivado']) document.querySelector('[data-v=' + v + ']').dataset.n = lista.filter(m => m.estado === v).length; }
+function contar() { for (const v of ['borrador', 'archivado']) { const n = lista.filter(m => m.estado === v).length; document.querySelector('[data-v=' + v + ']').dataset.n = n; document.querySelector('[data-s=' + v + '] b').textContent = n; } }
 
 /* ===== archivos que entran */
 const clave = n => { let s = String(n); try { s = decodeURIComponent(s); } catch (e) {} return s.split(/[\\/]/).pop().replace(/\.[a-z0-9]{2,5}$/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase(); };
@@ -76,25 +76,35 @@ async function entrar(files) {
 /* ===== inicio, borradores y archivados */
 async function ir(v) { if (M) { await guardar(); M = null; if (urlDis) URL.revokeObjectURL(urlDis); urlDis = ''; } vista = v; await leerLista(); pintarInicio(); scrollTo(0, 0); }
 function abrir(m) { M = m; vista = m.estado; pintarEditor(); scrollTo(0, 0); }
-function fila(m) {
-  const n = m.z.length, seg = h('button', { type: 'button', className: 'b', textContent: 'Borrar', 'aria-label': 'Borrar ' + m.nombre, onclick: async () => {
+const SVG = (d, w) => { const t = document.createElement('template'); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (w || 2.2) + '" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return t.content.firstChild; };
+const faltan = m => m.z.filter(z => !z.l.trim()).length;
+function fila(m) {   // tarjeta de Borradores o Archivados, como el boceto
+  const n = m.z.length, sin = faltan(m);
+  const seg = h('button', { type: 'button', className: 'txt', textContent: 'Borrar', 'aria-label': 'Borrar ' + (m.nombre || 'el mail'), onclick: async () => {
     if (seg.dataset.si) { try { await base('readwrite', s => s.delete(m.id)); } catch (e) { avisar('No se pudo borrar.'); } await leerLista(); pintarInicio(); return; }
     seg.dataset.si = 1; seg.classList.add('si'); seg.textContent = '¿Borrar?'; setTimeout(() => { delete seg.dataset.si; seg.classList.remove('si'); seg.textContent = 'Borrar'; }, 4000);
   } });
-  const dup = h('button', { type: 'button', className: 'b', textContent: 'Duplicar', 'aria-label': 'Duplicar ' + m.nombre, onclick: () => { const c = { ...m, z: m.z.map(q => ({ ...q })), id: Date.now().toString(36) + 'c', estado: 'borrador', nombre: m.nombre + ' (copia)', u: Date.now() }; delete c.bajado; abrir(c); guardar(); } });
-  return h('div', { className: 'fila' }, [h('img', { src: m.mini, alt: '' }), h('div', {}, [h('b', { textContent: m.nombre || 'Sin nombre' }), h('small', { textContent: (m.estado === 'archivado' && m.bajado ? 'Bajado ' + Plataforma.util.cuando(m.bajado) : Plataforma.util.cuando(m.u)) + ' · ' + (n === 1 ? '1 botón' : n + ' botones') })]),
-    h('span', { className: 'bts' }, [h('button', { type: 'button', className: 'b', textContent: m.estado === 'borrador' ? 'Seguir' : 'Abrir', 'aria-label': 'Abrir ' + m.nombre, onclick: () => abrir(m) }), m.estado === 'archivado' ? dup : null, seg])]);
+  const dup = h('button', { type: 'button', className: 'txt', textContent: 'Duplicar', 'aria-label': 'Duplicar ' + (m.nombre || 'el mail'), onclick: () => { const c = { ...m, z: m.z.map(q => ({ ...q })), id: Date.now().toString(36) + 'c', estado: 'borrador', nombre: m.nombre + ' (copia)', u: Date.now() }; delete c.bajado; abrir(c); guardar(); } });
+  const arch = m.estado === 'archivado';
+  return h('article', { className: 'mc' }, [h('div', { className: 'mi' }, h('img', { src: m.mini, alt: '' })),
+    h('h3', { textContent: m.nombre || 'Sin nombre' }),
+    h('div', { className: 'md' }, [h('span', { textContent: (arch && m.bajado ? 'Bajado ' : 'Editado ') + Plataforma.util.cuando(arch && m.bajado ? m.bajado : m.u) }), h('span', { textContent: n === 1 ? '1 botón' : n + ' botones' })]),
+    sin && !arch ? h('p', { className: 'av', textContent: sin === 1 ? 'Falta el link de 1 botón' : 'Faltan los links de ' + sin + ' botones' }) : null,
+    h('div', { className: 'mp' }, [h('span', {}, [seg, arch ? ' ' : null, arch ? dup : null]), h('button', { type: 'button', className: 'b pri', textContent: 'Abrir', 'aria-label': 'Abrir ' + (m.nombre || 'el mail'), onclick: () => abrir(m) })])]);
 }
 function pintarInicio() {
   $('editor').hidden = true; $('inicio').hidden = false;
-  const nuevo = vista === 'nuevo', T = { borrador: 'Borradores', archivado: 'Archivados' };
-  $('tit').replaceChildren(nuevo ? 'Mails (HTML)' : T[vista], h('span', { className: 'beta', textContent: 'Beta' }));
-  $('baj').textContent = nuevo ? 'Subí el diseño, marcá los botones y bajá el mail listo para Outlook.' : 'Se guardan solo en este navegador.';
-  $('zona').hidden = !nuevo; $('listas').className = 'dos' + (nuevo ? '' : ' una');
-  $('listas').replaceChildren(...(nuevo ? ['borrador', 'archivado'] : [vista]).map(v => {
-    const l = lista.filter(m => m.estado === v), n = nuevo ? 3 : l.length;
-    return h('section', {}, [nuevo ? h('h2', { textContent: T[v] }) : null, ...l.slice(0, n).map(fila), l.length ? null : h('p', { className: 'vac', textContent: v === 'borrador' ? 'Acá quedan los mails sin terminar.' : 'Acá quedan los mails que ya bajaste.' }), l.length > n ? h('p', { className: 'nota' }, h('button', { type: 'button', className: 'b', textContent: 'Ver los ' + l.length, onclick: () => ir(v) })) : null]);
-  }));
+  const nuevo = vista === 'nuevo', T = { nuevo: 'Crear nuevo', borrador: 'Borradores', archivado: 'Archivados' };
+  $('miga').textContent = 'Mails (HTML) · ' + T[vista];
+  $('tit').textContent = T[vista];
+  $('baj').textContent = nuevo ? 'Del diseño al mail de Outlook' : 'Se guardan solo en este navegador';
+  $('subir').hidden = $('como').hidden = !nuevo; $('seg').hidden = nuevo;
+  $('seg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === vista));
+  if (nuevo) { $('listas').replaceChildren(); $('pie-l').textContent = ''; return; }
+  const l = lista.filter(m => m.estado === vista);
+  const crear = h('button', { type: 'button', className: 'mc-n', onclick: () => ir('nuevo') }, [h('span', {}, SVG('M12 5v14M5 12h14')), 'Crear un mail nuevo']);
+  $('listas').replaceChildren(...l.map(fila), vista === 'borrador' ? crear : (l.length ? null : h('p', { className: 'vacio', textContent: 'Acá quedan los mails que ya bajaste.' })));
+  $('pie-l').textContent = vista === 'borrador' ? 'Cuando bajás el .eml, el mail pasa a Archivados.' : 'Para usar uno de base, tocá Duplicar: se abre como un borrador nuevo.';
 }
 
 /* ===== editor */
@@ -103,6 +113,7 @@ function pintarEditor() {
   $('inicio').hidden = true; $('editor').hidden = false;
   const vieja = urlDis; urlDis = URL.createObjectURL(M.img); $('dis').src = urlDis; if (vieja) URL.revokeObjectURL(vieja);
   $('dis').width = M.w; $('dis').height = M.h; $('lam').style.maxWidth = M.w + 'px';
+  $('e-miga').textContent = M.estado === 'archivado' ? 'Archivados' : lista.some(x => x.id === M.id) ? 'Borradores' : 'Crear nuevo';
   $('asunto').value = M.asunto; $('texto').value = M.texto; $('nombre').value = M.nombre; alto($('texto')); estado('Guardado'); pintarBotones();
 }
 const elZ = z => $('zonas').children[M.z.indexOf(z)], elL = z => $('botones').children[M.z.indexOf(z)].querySelector('input');
@@ -111,11 +122,16 @@ function limites(z) { const i = M.z.indexOf(z); return [i > 0 ? M.z[i - 1].b : 0
 function pintarBotones() {
   $('zonas').replaceChildren(...M.z.map((z, i) => h('div', { className: 'z', tabIndex: 0, role: 'group', 'aria-label': 'Botón ' + (i + 1) + '. Flechas para moverlo, Mayúscula y flechas para cambiar el alto', onkeydown: e => tecla(e, z) }, [h('b', { textContent: i + 1 }), h('i', { className: 'u' }), h('i', { className: 'd' })])));
   M.z.forEach(ubicar);
-  $('botones').replaceChildren(...M.z.map((z, i) => h('section', { className: 'caja', 'aria-label': 'Botón ' + (i + 1) }, [
-    h('h2', {}, [h('span', { className: 'num', textContent: i + 1 }), 'Botón', h('button', { type: 'button', className: 'b', textContent: 'Quitar', 'aria-label': 'Quitar el botón ' + (i + 1), onclick: () => { M.z.splice(i, 1); cambio(); pintarBotones(); $('mas').focus({ preventScroll: true }); } })]),
-    h('label', {}, ['Link', h('input', { className: 'in', value: z.l, autocomplete: 'off', spellcheck: false, inputMode: 'url', placeholder: 'https://…', oninput: e => { z.l = e.target.value; cambio(); revisar(); } })]),
-    h('p', { className: 'av', hidden: true }),
-    h('label', {}, ['Qué dice el botón', h('input', { className: 'in', value: z.t, autocomplete: 'off', placeholder: '¡Mirá el video!', oninput: e => { z.t = e.target.value; cambio(); revisar(); } })])])));
+  $('botones').replaceChildren(...M.z.map((z, i) => {
+    const q = h('button', { type: 'button', className: 'txt', textContent: 'Quitar', 'aria-label': 'Quitar el botón ' + (i + 1), onclick: () => { M.z.splice(i, 1); cambio(); pintarBotones(); $('mas').focus({ preventScroll: true }); } });
+    return h('section', { className: 'bt', 'aria-label': 'Botón ' + (i + 1) }, [
+      h('div', { className: 'bh' }, [h('span', { className: 'num', textContent: i + 1 }), 'Botón ' + (i + 1), q]),
+      h('div', { className: 'bi' }, [
+        h('input', { className: 'in', value: z.t, autocomplete: 'off', placeholder: 'Qué dice el botón', 'aria-label': 'Qué dice el botón ' + (i + 1), oninput: e => { z.t = e.target.value; cambio(); revisar(); } }),
+        h('input', { className: 'in', value: z.l, autocomplete: 'off', spellcheck: false, inputMode: 'url', placeholder: 'https://', 'aria-label': 'Link del botón ' + (i + 1), oninput: e => { z.l = e.target.value; cambio(); revisar(); } })]),
+      h('p', { className: 'av', hidden: true })]);
+  }));
+  $('nbot').textContent = M.z.length || '';
   $('ayuda').textContent = M.z.length ? 'Para sumar otro botón, arrastrá sobre el diseño.' : 'Arrastrá sobre el diseño, de arriba abajo, para marcar un botón. También podés tocar «Sumar botón» y acomodarlo.';
   revisar();
 }
@@ -204,6 +220,7 @@ $('asunto').oninput = e => { M.asunto = e.target.value; cambio(); revisar(); };
 $('texto').oninput = e => { M.texto = e.target.value; alto(e.target); cambio(); revisar(); };
 $('nombre').oninput = e => { M.nombre = e.target.value; cambio(); revisar(); };
 document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => ir(b.dataset.v); });
+document.querySelectorAll('#seg button').forEach(b => { b.onclick = () => ir(b.dataset.s); });
 const conArchivos = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
 addEventListener('dragover', e => { if (conArchivos(e)) { e.preventDefault(); document.body.classList.add('arrastra'); } });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('arrastra'); });

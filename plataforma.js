@@ -570,18 +570,27 @@
   function leidos() { return leer(LEIDOS_K, {}); }
   function pintarAvisos() {
     if (!el.bellN) return;
-    var L = leidos(), nuevos = avisos.filter(function (a) { return !L[a.k]; }).length;
+    var L = leidos(), vivos = avisos.filter(function (a) { return !L['x:' + a.k]; }), nuevos = vivos.filter(function (a) { return !L[a.k]; }).length;
     el.bellN.hidden = !nuevos; el.bellN.textContent = nuevos > 99 ? '99+' : nuevos;
     el.bell.setAttribute('aria-label', nuevos ? 'Avisos: ' + nuevos + (nuevos === 1 ? ' nuevo' : ' nuevos') : 'Avisos');
     el.leerTodo.disabled = !nuevos;
     el.nLista.replaceChildren();
-    if (!avisos.length) { el.nLista.append(h('p', { className: 'pf-vacio', textContent: datos ? 'No hay avisos por ahora.' : 'Buscando avisos…' })); return; }
-    avisos.slice(0, 40).forEach(function (a) {
-      el.nLista.append(h('a', { className: 'pf-nt' + (L[a.k] ? '' : ' pf-nuevo'), href: URL_APP[a.app], onclick: function () { marcar([a.k]); } }, [
-        h('span', { className: 'pf-bar', style: 'background:' + COL[a.app] }),
-        h('div', {}, [h('span', { className: 'pf-tag pf-t-' + a.app, textContent: ETQ[a.app] }), h('b', { textContent: a.txt }), h('span', { className: 'pf-cu', textContent: cuando(a.t) })])
+    if (!vivos.length) { el.nLista.append(h('p', { className: 'pf-vacio', textContent: datos ? 'No hay avisos por ahora.' : 'Buscando avisos…' })); return; }
+    vivos.slice(0, 40).forEach(function (a) {
+      el.nLista.append(h('div', { className: 'pf-ntw' }, [
+        h('a', { className: 'pf-nt' + (L[a.k] ? '' : ' pf-nuevo'), href: URL_APP[a.app], onclick: function () { marcar([a.k]); } }, [
+          h('span', { className: 'pf-bar', style: 'background:' + COL[a.app] }),
+          h('div', {}, [h('span', { className: 'pf-tag pf-t-' + a.app, textContent: ETQ[a.app] }), h('b', { textContent: a.txt }), h('span', { className: 'pf-cu', textContent: cuando(a.t) })])
+        ]),
+        /* v2.0: la cruz borra el aviso; queda guardado en el perfil junto con los leídos */
+        h('button', { type: 'button', className: 'pf-nx', 'aria-label': 'Borrar el aviso: ' + a.txt, title: 'Borrar aviso', textContent: '×', onclick: function () { borrarAviso(a.k); } })
       ]));
     });
+  }
+  function borrarAviso(k) {
+    var L = leidos(); L[k] = L[k] || Date.now(); L['x:' + k] = Date.now();
+    guardar(LEIDOS_K, leidosLimpios(L)); pintarAvisos(); perfilProgramar();
+    var sig = el.nLista.querySelector('.pf-nt') || el.leerTodo; if (sig) sig.focus({ preventScroll: true });
   }
   function marcar(ks) {
     var L = leidos(); ks.forEach(function (k) { L[k] = Date.now(); });

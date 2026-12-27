@@ -122,6 +122,8 @@
   function datosCar() {
     return listar(FS.car, 'comunicaciones').then(function (docs) {
       var H = hoy(), lim = masDias(H, DIAS_AVISO), items = [], avisos = [];
+      /* Logisu sube y baja sus carteleras con su propio equipo: las que son solo de Logisu no se cuentan */
+      docs = docs.filter(function (c) { return !(Array.isArray(c.carteleras) && c.carteleras.length && c.carteleras.every(function (k) { return k === 'logisu'; })); });
       docs.forEach(function (c) {
         var nom = c.titulo || c.archivo || 'Sin título';
         if (!c.completa && esFecha(c.fecha) && c.fecha <= lim)

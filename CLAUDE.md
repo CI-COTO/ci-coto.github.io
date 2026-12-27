@@ -43,7 +43,7 @@ match /perfiles/{clave} {
 ```
 - **Color del usuario**: `--pf-yo` en `<html>` (subrayado del saludo, borde de la foto, franja de las tareas propias en Reuniones). Evento `pf:perfil` cuando cambia.
 - **Valores** (`/valores/`): manual de marca de Somos COTO y sus 5 valores (logos del .AI de Jony en `valores/logos/`, animaciones en vector `somos-coto-animado.js` y `valores-animados.js`, PNG y secuencias de 125 cuadros PNG a 25 fps que se arman en el navegador). Solo con el usuario «Jony»: esconde, no protege. El texto de cada valor lo pasa Rocío (queda el lugar marcado).
-- **¿Cómo se usa?** (`/guia/`): guía ilustrada de toda la plataforma con navegador de secciones. Las capturas están en `guia/img/` y como SVG adentro del HTML.
+- **¿Cómo se usa?** (`/guia/`): guía ilustrada de toda la plataforma con navegador de secciones. Las capturas están en `guia/img/` y como SVG adentro del HTML. Cada SVG lleva sus `id` con prefijo propio (`g1-`, `g2-`…): si se repiten, las sombras y los recortes desaparecen cuando el primero queda en una sección oculta.
 - **Mails (HTML)**: la usan todos (se sacó `acceso()`); sigue en la lista `BETA` del menú.
 - **Volver a la v1**: revertir el merge de la v2.0 en cada uno de los cuatro repos (los datos no cambiaron; la colección `perfiles` es nueva y la v1 no la usa).
 

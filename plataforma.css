@@ -269,3 +269,11 @@ html.pf-on:not(.pf-off) #app-version,html.pf-on:not(.pf-off) #pl-version{positio
 @media (max-width:560px){.pf-f-grilla{grid-template-columns:repeat(3,1fr);gap:14px}}
 @media (prefers-reduced-motion:reduce){.pf-side,.pf-f-op img,.pf-b-op img{transition:none}}
 @media print{.pf-side,.pf-top,.pf-subbar,.pf-capa,.pf-noti,.pf-umenu{display:none!important}html.pf-on body{padding:0!important}}
+
+/* v2.0: borrar un aviso con la cruz (aparece al pasar el mouse o con el teclado; en celular, siempre) */
+.pf-ntw{position:relative}
+.pf-nx{all:unset;box-sizing:border-box;position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;color:var(--pf-sub);background:#fff;cursor:pointer;opacity:0;transition:opacity .12s}
+.pf-ntw:hover .pf-nx,.pf-nx:focus-visible{opacity:1}
+.pf-nx:hover{background:var(--pf-alerta);color:var(--pf-rojo)}
+.pf-nx:focus-visible{outline:2px solid var(--pf-rojo);outline-offset:1px}
+@media (hover:none){.pf-nx{opacity:.8}}

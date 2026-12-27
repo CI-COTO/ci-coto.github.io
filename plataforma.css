@@ -413,3 +413,7 @@ html.pf-on #os,html.pf-on #os *{scrollbar-color:var(--pf-rojo) transparent!impor
 /* v2.0: mientras la plataforma se arma (unas décimas de segundo) la página no se muestra, así no aparece el diseño viejo */
 html.pf-carga{background:#efefef}
 html.pf-carga body{visibility:hidden}
+/* v2.0: logo animado de la bienvenida (canvas encima; el logo fijo queda solo hasta que carga) */
+.pf-logo-g{position:relative}
+.pf-logo-g.pf-logo-anim{background:none;-webkit-mask:none;mask:none}
+.pf-logo-cv{position:absolute;inset:0;width:100%;height:100%;display:block}

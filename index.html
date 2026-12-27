@@ -81,6 +81,31 @@ a.fila:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   .kpis{grid-template-columns:1fr 1fr 1fr;gap:8px}
   .kpi{flex-direction:column;align-items:flex-start;gap:6px;padding:12px}
   .fondo .f2,.fondo .f4{display:none}
+  /* v2.0: como el boceto del celular (saludo con la fecha corta al costado y apps en filas compactas) */
+  .fecha{position:absolute;right:16px;top:36px;font-size:0}
+  .fecha::after{content:attr(data-c);font-size:13px;font-weight:700}
+  .main h1{font-size:34px;margin:0}
+  .apps{gap:14px}
+  .app{display:grid;grid-template-columns:48px minmax(0,1fr) 34px;grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:16px;border-radius:20px}
+  .app .cir{grid-row:1/3;width:48px;height:48px}
+  .app .cir svg{width:22px;height:22px}
+  .app h2{grid-column:2;margin:0;font-size:24px}
+  .app>p{display:none}
+  .app .pie{display:contents}
+  .app .nums{grid-column:2;grid-row:2;gap:0;font-size:12.5px;align-self:start;margin-top:2px}
+  .app .nums b{font:inherit;font-weight:700;color:inherit;margin-right:4px;vertical-align:0}
+  .app .nums b.r,.app .nums span:has(b.r){color:var(--rojo)}
+  .app .nums span+span::before{content:"·";margin:0 6px;color:var(--sub)}
+  #n-pla:empty::before{content:"Armá tu plantilla"}
+  .abrir{grid-column:3;grid-row:1/3;width:34px;height:34px;padding:0;font-size:0;gap:0;justify-content:center;background:#fdeceb;color:var(--rojo);box-shadow:none}
+  .abrir:hover{background:#fbd9d5}
+  .panel{background:none;box-shadow:none;padding:6px 0 0}
+  .panel h3{font-size:21px}
+  .kpi{background:#fff;box-shadow:var(--sombra);position:relative}
+  .kpi i{position:absolute;right:10px;top:10px;width:24px;height:24px}
+  .kpi i svg{width:13px;height:13px}
+  .fila{background:#fff;border:0;box-shadow:var(--sombra);padding:14px 16px 14px 20px}
+  .fila::before{top:0;bottom:0;border-radius:14px 0 0 14px;width:5px}
 }
 </style>
 </head>
@@ -176,6 +201,7 @@ document.addEventListener('pf:datos',e=>pintar(e.detail));
 document.addEventListener('pf:nombre',hola);
 window.addEventListener('storage',e=>{if(e.key==='gastlyos.miNombre')hola()});
 $('hoy').textContent=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+{const d=new Date();$('hoy').dataset.c=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);}
 hola();
 Plataforma.montar({app:'ini',pedirNombre:true});
 </script>

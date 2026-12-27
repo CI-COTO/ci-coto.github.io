@@ -278,13 +278,14 @@
     el.ham = h('button', { type: 'button', className: 'pf-btn pf-ham', onclick: plegar }, ico('ham'));
     var logo = h('span', { className: 'pf-logo', role: 'img', 'aria-label': 'Somos COTO' });
     logo.style.setProperty('--pf-logo', 'url("' + BASE + 'plantillas/logos/somos-coto-rojo.svg")');
-    el.brand = h('a', { className: 'pf-brand', href: URL_APP.ini, title: 'Inicio' }, [logo, h('small', { textContent: 'Comunicación Interna' })]);
+    var TIT_M = { ini: 'Comunicación Interna', car: 'Carteleras', reu: 'Reuniones', pla: 'Plantillas', mai: 'Mails (HTML)', val: 'Valores', ayu: '¿Cómo se usa?' };
+    el.brand = h('a', { className: 'pf-brand', href: URL_APP.ini, title: 'Inicio' }, [logo, h('small', { textContent: 'Comunicación Interna' }), h('b', { className: 'pf-tit-m', textContent: TIT_M[cfg.app] || 'Comunicación Interna' })]);
     el.bellN = h('em', { hidden: true });
     el.bell = h('button', { type: 'button', className: 'pf-btn pf-bell', 'aria-expanded': 'false', 'aria-label': 'Avisos', title: 'Avisos', onclick: function (e) { e.stopPropagation(); abrirMenuYo(false); abrirAvisos(el.noti.hidden); } }, [ico('bell'), el.bellN]);
     var menu = h('div', { className: 'pf-menu', role: 'navigation', 'aria-label': 'Apps' });
     el.nv = {};
     function nv(app, lbl) {
-      var a = h('a', { className: 'pf-nv' + (cfg.app === app ? ' pf-on' : ''), href: URL_APP[app], title: lbl }, [ico(app), h('span', { className: 'pf-lbl', textContent: lbl }), h('span', { className: 'pf-n' })]);
+      var a = h('a', { className: 'pf-nv' + (cfg.app === app ? ' pf-on' : ''), href: URL_APP[app], title: lbl }, [ico(app), h('span', { className: 'pf-lbl' }, /\(/.test(lbl) ? [lbl.replace(/\s*\(.*$/, '') + ' ', h('small', { textContent: lbl.replace(/^[^(]*/, '') })] : lbl), h('span', { className: 'pf-n' })]);
       if (cfg.app === app) a.setAttribute('aria-current', 'page');
       el.nv[app] = a; return a;
     }
@@ -293,7 +294,7 @@
     APPS.forEach(function (a) { menu.append(nv(a[0], a[1])); if (cfg.app === a[0]) menu.append(el.subs); });
     SOLO_JONY.forEach(function (a) { var b = nv(a[0], a[1]); b.append(h('span', { className: 'pf-etq', textContent: 'Solo vos' })); b.hidden = !esJony(); menu.append(b); if (cfg.app === a[0]) menu.append(el.subs); });
     menu.append(h('div', { className: 'pf-sep' }));
-    BETA.forEach(function (a) { var b = nv(a[0], a[1]); b.append(h('span', { className: 'pf-etq', textContent: 'Beta' })); menu.append(b); if (cfg.app === a[0]) menu.append(el.subs); });
+    BETA.forEach(function (a) { var b = nv(a[0], a[1]); b.append(h('span', { className: 'pf-etq pf-etq-beta', textContent: 'Beta' })); menu.append(b); if (cfg.app === a[0]) menu.append(el.subs); });
     el.ayuda = h('a', { className: 'pf-ayu' + (cfg.app === 'ayu' ? ' pf-on' : ''), href: URL_APP.ayu, title: '¿Cómo se usa?' }, [ico('ayu'), h('span', { className: 'pf-lbl', textContent: '¿Cómo se usa?' })]);
     if (cfg.app === 'ayu') el.ayuda.setAttribute('aria-current', 'page');
     el.arcos = h('span', { className: 'pf-arcos', 'aria-hidden': 'true' });
@@ -630,13 +631,14 @@
 
   window.Plataforma = {
     /* opciones: app ('ini'|'car'|'pla'|'reu'|'mai'|'val'|'ayu'), subs {sel, id(b), label(b), n(b), activo(b), filtro(b)},
-       ocultarSi() (por ej. mientras se ve la pantalla de ingreso), cambiarNombre(), pedirNombre (Inicio: muestra la bienvenida si no hay nombre) */
+       ocultarSi() (por ej. mientras se ve la pantalla de ingreso), cambiarNombre(), pedirNombre (ya no hace falta: sin nombre, siempre se abre la bienvenida) */
     montar: function (opciones) {
       if (montado) return;
       cfg = opciones || {}; cfg.app = cfg.app || 'ini';
       armar(); montado = true; sync(); pintarAvisos(); avisarPerfil();
       new MutationObserver(programar).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
-      if (cfg.pedirNombre && !miNombre()) abrirBienvenida(false);
+      /* v2.0: sin nombre, cualquier página de la plataforma abre la bienvenida (también si se entra directo a /carteleras/) */
+      if (!miNombre()) abrirBienvenida(false);
       cargar(); perfilTraer();
       window.addEventListener('resize', programar);
       setInterval(function () { if (!document.hidden) cargar(); }, 60000);

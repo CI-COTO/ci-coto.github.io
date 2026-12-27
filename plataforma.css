@@ -277,3 +277,42 @@ html.pf-on:not(.pf-off) #app-version,html.pf-on:not(.pf-off) #pl-version{positio
 .pf-nx:hover{background:var(--pf-alerta);color:var(--pf-rojo)}
 .pf-nx:focus-visible{outline:2px solid var(--pf-rojo);outline-offset:1px}
 @media (hover:none){.pf-nx{opacity:.8}}
+
+/* ===== v2.0: menú como el boceto (logo más grande, más aire, secciones con viñeta) y barra del celular con el nombre de la sección */
+.pf-tit-m{display:none}
+.pf-side{padding-top:28px}
+.pf-logo{width:166px;height:166px;margin:-33px 0}
+.pf-brand{gap:22px}
+.pf-cab{margin-bottom:44px}
+.pf-menu{gap:12px}
+.pf-nv{font-size:17px;min-height:48px}
+.pf-lbl small{font-size:.72em;font-weight:600;letter-spacing:.02em}
+.pf-subs{margin:-4px 0 4px 34px;border-left:0;gap:4px}
+.pf-sub{border-radius:999px;padding:10px 14px 10px 30px;font-size:15px;position:relative}
+.pf-sub::before{content:"";position:absolute;left:14px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:currentColor;opacity:.85}
+.pf-sub.pf-on{background:rgba(255,255,255,.2);box-shadow:none;font-weight:700}
+.pf-sub .pf-n{background:none;padding:0;min-width:0;font-weight:700}
+.pf-sep{margin:6px 14px}
+@media (max-width:820px){
+  .pf-side,html.pf-mini .pf-side{position:relative;isolation:auto;padding:10px 14px;min-height:64px}
+  .pf-logo,html.pf-mini .pf-logo{width:56px;height:56px;margin:-6px -12px}
+  .pf-brand{gap:12px;align-items:center}
+  .pf-menu .pf-nv .pf-etq-beta{display:block}
+  .pf-nv,html.pf-mini .pf-nv{letter-spacing:-.01em}
+  .pf-tit-m{display:block;font:700 21px Dosis,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .pf-cab{margin:0}
+  .pf-menu{gap:2px}
+  .pf-cab .pf-bell{background:none}
+  .pf-nv,html.pf-mini .pf-nv{font-size:10.5px;font-weight:500}
+  .pf-nv.pf-on{background:none;color:var(--pf-rojo);font-weight:700}
+  .pf-nv.pf-on .pf-ico{background:var(--pf-alerta);border-radius:999px;padding:4px 15px;box-sizing:content-box;margin:-4px 0}
+  .pf-nv .pf-etq{position:absolute;top:2px;right:calc(50% - 30px);background:var(--pf-ink);color:#fff;border:0;font-size:8px;padding:2px 5px;margin:0}
+  .pf-lbl small{font-size:1em}
+}
+@media (max-width:820px){
+  .pf-subbar:not(:empty){background:#fff;border:0;border-radius:999px;margin:14px 14px 4px;padding:4px;gap:0;box-shadow:0 8px 20px rgba(25,25,25,.07)}
+  .pf-subbar .pf-sub::before{display:none}
+  .pf-subbar .pf-sub{flex:1;justify-content:center;padding:0 8px;min-height:40px;font-size:14px;color:var(--pf-ink);font-weight:500}
+  .pf-subbar .pf-sub.pf-on{background:var(--pf-rojo);color:#fff;font-weight:700}
+  .pf-subbar .pf-sub .pf-n{display:none}
+}

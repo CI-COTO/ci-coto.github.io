@@ -36,7 +36,8 @@ svg.ico{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;st
 .app h2{font-family:Dosis,sans-serif;font-weight:700;font-size:32px;margin:16px 0 4px;line-height:1}
 .app p{color:var(--sub);font-size:14px;line-height:1.45;margin:0}
 .app .pie{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px}
-.app .nums{display:flex;gap:16px;font-size:13px;font-weight:600;color:var(--sub);flex-wrap:wrap}
+.app .nums{display:flex;gap:6px 14px;font-size:13px;font-weight:600;color:var(--sub);flex-wrap:wrap;min-width:0}
+.app .nums span{white-space:nowrap}
 .app .nums b{font-family:Dosis,sans-serif;font-size:22px;color:var(--ink);margin-right:5px;vertical-align:-2px}
 .app .nums b.r{color:var(--rojo)}
 .abrir{display:inline-flex;align-items:center;gap:6px;background:var(--rojo);color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:11px 18px 11px 22px;border-radius:999px;box-shadow:0 8px 20px rgba(230,69,53,.3);white-space:nowrap}
@@ -107,6 +108,13 @@ a.fila:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   .fila{background:#fff;border:0;box-shadow:var(--sombra);padding:14px 16px 14px 20px}
   .fila::before{top:0;bottom:0;border-radius:14px 0 0 14px;width:5px}
 }
+/* v2.0 (ronda 5): Reunión «En curso» como el boceto */
+.t-reu{--b:transparent}.t-reu.mia{--b:var(--pf-yo,#64c6e8)}
+.t-reu .av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--pf-yo,#64c6e8)}
+.t-reu .pill{text-transform:none;letter-spacing:0;font-size:10.5px;font-weight:700;padding:4px 10px}
+.e-enrevision{background:#fdc62f;color:#4a3700}.e-enproceso{background:#cfeaf7;color:#14607f}.e-paraaprobar{background:#7c3c8f;color:#fff}.e-lista{background:#65b449;color:#fff}.e-trabada{background:var(--rojo);color:#fff}.e-porempezar{background:#f0f0f0;color:var(--sub)}
+.mas-t{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;min-height:42px;border:2px solid var(--rojo);border-radius:999px;color:var(--rojo);font-weight:700;font-size:14px;text-decoration:none}
+.mas-t:hover{background:#fdeceb}.mas-t .ico{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -115,6 +123,7 @@ a.fila:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <symbol id="i-reu" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.9 2.6 2.6 3 5.2"/></symbol>
 <symbol id="i-pla" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
 <symbol id="i-der" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-sub" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></symbol>
 <symbol id="i-atr" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
 <symbol id="i-baj" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
@@ -156,8 +165,9 @@ a.fila:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     </section>
     <section class="panel" aria-labelledby="t-rs">
       <div class="tit"><h3 id="t-rs">Reunión Diseño &amp; Contenidos</h3><a class="ver" href="/reuniones/">Abrir tablero</a></div>
-      <p class="sec">Vencen esta semana</p>
+      <p class="sec">En curso</p>
       <ul class="filas" id="l-reu"></ul>
+      <a class="mas-t" href="/reuniones/#nueva"><svg class="ico"><use href="#i-mas"/></svg>Tarea</a>
       <p class="sec" id="s-pla" hidden>Plantillas que te mandaron</p>
       <ul class="filas" id="l-pla"></ul>
     </section>
@@ -188,9 +198,9 @@ function pintar(d){
     $('k-sub').textContent=sub.length-atr.length;$('k-atr').textContent=atr.length;$('k-baj').textContent=baj.length;
     filas('l-car',c.items,it=>h('a',{className:'fila',href:url.car,style:'--b:'+(it.tipo==='baja'?'#ee711e':it.pill[1]==='p-r'?'#e64535':'#fdc62f')},[h('span',{className:'q'},[h('small',{textContent:(it.tipo==='baja'?'Bajar ':'Subir ')+U().diaCorto(it.f)}),h('b',{textContent:it.nom})]),pill(it.pill)]),'Nada para subir ni dar de baja esta semana.',url.car);}
   if(d.reu.error){$('n-reu').textContent='No pude leer Reuniones.';filas('l-reu',[],null,'No pude leer Reuniones. Probá de nuevo en un rato.',url.reu)}
-  else{const r=d.reu,atr=r.items.filter(i=>i.pill[0]==='ATRASADA').length;
-    nums('n-reu',[[r.n,r.n===1?'vence esta semana':'vencen esta semana'],[atr,atr===1?'atrasada':'atrasadas',atr>0]]);
-    filas('l-reu',r.items,it=>h('a',{className:'fila',href:url.reu,style:'--b:'+(it.pill[1]==='p-r'?'#e64535':'#64c6e8')},[h('span',{className:'q'},[h('b',{textContent:it.nom}),h('span',{className:'s',textContent:it.pend+(it.pend===1?' pieza sin terminar':' piezas sin terminar')})]),pill(it.pill)]),'Ninguna tarea vence esta semana.',url.reu);}
+  else{const r=d.reu,cu=r.curso||[];
+    nums('n-reu',[[cu.length,'en curso'],[r.viene||0,'lo que viene']]);
+    filas('l-reu',cu,it=>h('a',{className:'fila t-reu'+(it.quien==='Vos'?' mia':''),href:url.reu},[it.av?h('img',{className:'av',src:U().avatar(it.av),alt:''}):null,h('span',{className:'q'},[h('b',{textContent:it.nom}),h('span',{className:'s',textContent:[it.eq,it.quien].filter(Boolean).join(' · ')})]),h('span',{className:'pill e-'+it.estado.toLowerCase().normalize('NFD').replace(/[^a-z]/g,''),textContent:it.estado})]),'No hay tareas en curso en la última reunión.',url.reu);}
   if(d.pla.error||!d.pla.jony){$('n-pla').replaceChildren();$('s-pla').hidden=true;$('l-pla').replaceChildren()}
   else{const p=d.pla;nums('n-pla',[[p.n,p.n===1?'envío nuevo':'envíos nuevos',p.n>0]]);$('s-pla').hidden=false;
     filas('l-pla',p.items,it=>h('a',{className:'fila',href:url.pla,style:'--b:#1d5fa8'},[h('span',{className:'q'},[h('b',{textContent:it.nom}),h('span',{className:'s',textContent:[it.de,U().cuando(it.t)].filter(Boolean).join(' · ')})]),h('span',{className:'pill p-s',textContent:'Nuevo'})]),'Ya abriste todo lo que te mandaron.',url.pla);}

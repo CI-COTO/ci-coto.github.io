@@ -188,7 +188,18 @@
         }
       });
       tareas.sort(function (a, b) { return a.f.localeCompare(b.f); });
-      return { items: tareas, avisos: avisos, n: tareas.length };
+      /* v2.0: lo de la última reunión, como en el boceto de Inicio (En curso y Lo que viene) */
+      var ult = ''; docs.forEach(function (d) { if (d.t && d.t.nombre && d.t.reunion > ult) ult = d.t.reunion; });
+      var curso = [], viene = 0;
+      docs.forEach(function (d) {
+        var t = d.t; if (!t || !t.nombre || t.reunion !== ult) return;
+        if (t.etapa === 'viene') { viene++; return; }
+        var ps = (t.piezas || []).filter(function (p) { return String(p.pieza || '').trim(); }), pe = ps.filter(function (p) { return p.estado !== 'Lista'; });
+        var p0 = pe[0] || ps[0] || {}, quien = String(t.por || '').trim();
+        curso.push({ id: d.id, nom: t.nombre, eq: p0.equipo || '', quien: quien && quien.toLowerCase() === yo ? 'Vos' : quien, av: t.porAv || '', estado: pe.length ? (p0.estado || 'Por empezar') : 'Lista', f: esFecha(t.limite) ? t.limite : '9' });
+      });
+      curso.sort(function (a, b) { return (a.estado === 'Lista') - (b.estado === 'Lista') || a.f.localeCompare(b.f); });
+      return { items: tareas, avisos: avisos, n: tareas.length, curso: curso, viene: viene };
     });
   }
 
@@ -515,7 +526,8 @@
     ]);
     el.bNo = h('button', { type: 'button', className: 'pf-b-x', 'aria-label': 'Cerrar', title: 'Cerrar', textContent: '×', onclick: function () { el.bien.hidden = true; } });
     el.bien = h('div', { className: 'pf-capa pf-bien', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tu cuenta' },
-      h('div', { className: 'pf-b-int' }, [logo, h('div', { className: 'pf-b-caja' }, [el.bNo, el.bPrimera, el.bIngreso])]));
+      [h('div', { className: 'pf-b-deco', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6].map(function (i) { return h('i', { className: 'pf-bd' + i }); })),
+       h('div', { className: 'pf-b-int' }, [logo, h('div', { className: 'pf-b-caja' }, [el.bNo, el.bPrimera, el.bIngreso])])]);
   }
   function pintarFotoBien() { fotoEn(el.bFoto, el.bIn.value.trim(), bien.av); el.bFoto.style.setProperty('--c', bien.col || '#e64535'); }
   function pasoPrimera() {
@@ -639,6 +651,8 @@
       if (montado) return;
       cfg = opciones || {}; cfg.app = cfg.app || 'ini';
       armar(); montado = true; sync(); pintarAvisos(); avisarPerfil();
+      /* v2.0: los círculos sueltos del fondo, como en los bocetos (Inicio ya tiene los suyos) */
+      if (!document.querySelector('body > .fondo')) document.body.insertBefore(h('div', { className: 'pf-fondo', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6].map(function (i) { return h('i', { className: 'pf-f' + i }); })), document.body.firstChild);
       new MutationObserver(programar).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
       /* v2.0: sin nombre, cualquier página de la plataforma abre la bienvenida (también si se entra directo a /carteleras/) */
       if (!miNombre()) abrirBienvenida(false);

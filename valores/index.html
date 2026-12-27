@@ -140,6 +140,56 @@ h2{font-family:Dosis,sans-serif;font-weight:700;font-size:24px;margin:32px 0 14p
   .det .cuadro{background:#fff;border:0;border-radius:22px;box-shadow:var(--sombra);padding:18px 20px}
   .det .cuadro h4{font-family:Dosis,sans-serif;font-size:19px;letter-spacing:0;text-transform:none;color:var(--ink)}
 }
+
+/* v2.0 (ronda 5): detalle como el boceto: panel con «A color / En blanco» y fondo, dos vistas grandes y la animación abajo; a la derecha color, descargas, uso y el valor; abajo los otros valores */
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dseg{display:inline-flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(25,25,25,.08);border:1px solid #eee}
+.dseg button{all:unset;cursor:pointer;padding:7px 22px;border-radius:999px;font-size:13px;font-weight:600;color:var(--sub)}
+.dseg button[aria-pressed=true]{background:var(--rojo);color:#fff;font-weight:700}
+.dfon{display:flex;align-items:center;gap:8px}
+.dfon span{font-size:12.5px;font-weight:600;color:var(--sub);margin-right:2px}
+.dfon button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px #ddd inset}
+.dfon button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--rojo)}
+.dpan .dos{margin-top:16px}
+.dpan .ver{padding:0 0 12px;gap:10px;background:#f7f7f7;overflow:hidden}
+.dpan .ver canvas{width:100%;aspect-ratio:600/900;display:block}
+.dpan .ver img{width:86%;height:auto;aspect-ratio:1;margin:auto 0;padding:0}
+.dpan .ver.lleno{justify-content:space-between}
+.dpan .ver span{padding:0 10px;text-align:center}
+.dpan .ctr{margin-top:14px;background:#f7f7f7;border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dplay{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;background:var(--rojo);display:grid;place-items:center;flex:none}
+.dplay svg{width:16px;height:16px;fill:#fff}
+.dinf{display:flex;flex-direction:column;line-height:1.25;min-width:140px}
+.dinf b{font-size:13px}.dinf small{font-size:11.5px;color:var(--sub);font-weight:600}
+.dpan .ctr input[type=range]{flex:1;min-width:100px}
+.dpan .ctr .b{min-height:34px;font-size:12.5px;padding:0 12px;gap:6px;display:inline-flex;align-items:center;color:var(--ink);border-color:#dcdcdc;background:#fff}
+.dpan .ctr .b .ico{width:14px;height:14px}
+.dcol{display:flex;gap:16px;align-items:center}
+.dmu{width:64px;height:64px;border-radius:14px;background:var(--c);flex:none}
+#d-hex{display:grid;gap:8px;flex:1}
+.dhx{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dhx small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#a5a5a5;text-transform:uppercase}
+.dhx b{font-size:15px}
+.dhx button{all:unset;cursor:pointer;color:#888;padding:4px;border-radius:6px}.dhx button:hover{background:#f2f2f2;color:var(--ink)}
+.dhx button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.dpanto{font-size:12px;color:var(--sub);font-weight:600}
+.ddl{margin:0 0 8px}.ddl small{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:6px}
+.ddl .bts{gap:6px}
+.ddl .b{min-height:32px;font-size:12.5px;padding:0 11px}
+.ddl .b.pri{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.dotros{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.dotros>span{font-size:13px;font-weight:600;color:var(--sub);margin-right:4px}
+.dotros button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;box-shadow:0 4px 14px rgba(25,25,25,.07)}
+.dotros button i{width:9px;height:9px;border-radius:50%;background:var(--o)}
+@media (min-width:821px){
+  .det .dpan{grid-row:3;grid-column:1/2;margin:0;background:#fff;border-radius:24px;box-shadow:var(--sombra);padding:18px}
+  .det .dpan .dos{background:none;box-shadow:none;padding:0;border-radius:0;margin-top:16px}
+  .det .dpan .anim{margin-top:14px;background:#f7f7f7;box-shadow:none;border-radius:16px}
+  .det .grilla{grid-row:3}
+  .det .dotros{grid-row:4;grid-column:1/-1}
+}
+.dpan .ver.lleno{background:var(--c)}.dpan .ver.lleno span{color:#fff}
+@media (max-width:820px){.det .dpan .dos{grid-template-columns:1fr 1fr;gap:10px}.dpan .ver span{font-size:10.5px}.dinf{min-width:0}}
 </style>
 </head>
 <body>
@@ -191,24 +241,31 @@ h2{font-family:Dosis,sans-serif;font-weight:700;font-size:24px;margin:32px 0 14p
     <button class="x" type="button" id="d-x" aria-label="Volver a todos los valores"><span class="x-t">‹ Todos los valores</span><span class="x-c" aria-hidden="true">×</span></button>
     <p class="miga" id="d-miga"></p>
     <h3 id="d-t"></h3>
-    <div class="dos">
-      <div class="ver"><img id="d-c" alt=""><span>A color</span></div>
-      <div class="ver lleno"><img id="d-b" alt=""><span>Sobre un fondo de su mismo color, va en blanco</span></div>
-    </div>
-    <div class="anim" id="d-anim">
-      <canvas id="d-cv" width="1600" height="900" role="img" aria-label="Animación del logo"></canvas>
-      <div class="ctr">
-        <button class="b" type="button" id="d-play">Pausar</button>
-        <input type="range" id="d-rng" min="0" max="124" value="0" aria-label="Cuadro">
-        <span class="inf" id="d-inf"></span>
-        <button class="b" type="button" id="d-fondo">Ver en blanco</button>
+    <section class="dpan" aria-label="Vistas del logo">
+      <div class="dtop">
+        <div class="dseg" role="group" aria-label="Versión"><button type="button" id="d-mc" aria-pressed="true">A color</button><button type="button" id="d-mb" aria-pressed="false">En blanco</button></div>
+        <div class="dfon" id="d-fon" role="group" aria-label="Fondo de la vista"><span>Fondo</span></div>
       </div>
-    </div>
+      <div class="dos">
+        <div class="ver" id="d-v1"><canvas id="d-cv" width="600" height="900" role="img" aria-label="Animación del logo"></canvas><span id="d-l1">A color, sobre fondo claro</span></div>
+        <div class="ver lleno"><img id="d-b" alt=""><span>En blanco, sobre su mismo color</span></div>
+      </div>
+      <div class="ctr anim" id="d-anim">
+        <button class="dplay" type="button" id="d-play" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="d-pico" d="M8 5.5v13l10.5-6.5z"/></svg></button>
+        <span class="dinf"><b>Animación de entrada</b><small id="d-inf">3 s · 25 fps · sin fondo</small></span>
+        <input type="range" id="d-rng" min="0" max="124" value="0" aria-label="Cuadro">
+        <button class="b" type="button" id="d-pngc"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>PNG color</button>
+        <button class="b" type="button" id="d-pngb"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>PNG blanco</button>
+        <button class="b" type="button" id="d-fondo" hidden>Ver en blanco</button>
+      </div>
+    </section>
     <div class="grilla">
-      <div class="cuadro"><h4>Color</h4><p id="d-hex"></p></div>
-      <div class="cuadro"><h4>Descargar</h4><div class="bts" id="d-dl"></div></div>
+      <div class="cuadro"><h4>Color</h4><div class="dcol"><i class="dmu"></i><div id="d-hex"></div></div></div>
+      <div class="cuadro"><h4>Descargar</h4><div id="d-dl"></div></div>
+      <div class="cuadro"><h4>Uso</h4><p>Sobre un fondo de su mismo color, va en blanco.</p></div>
       <div class="cuadro"><h4>El valor</h4><p class="ph">Texto del valor: lo pasa Rocío.</p></div>
     </div>
+    <div class="dotros" id="d-otros"></div>
   </div>
 </div>
 
@@ -250,9 +307,9 @@ $('sc-ver').onclick=()=>{corre=!corre;$('sc-ver').lastChild.textContent=corre?'P
 /* ===== detalle */
 let actual=null,dCorre=true,dT0=0,dTp=0,dBlanco=false;const dc=$('d-cv').getContext('2d');
 function pintarDet(t){
-  dc.clearRect(0,0,1600,900);
-  ValoresAnimados.dibujar(dc,t,{valor:actual.k,x:800,y:450,ancho:1600,color:dBlanco?'#ffffff':actual.hex});
-  const n=Math.floor((t%5)*25+1e-6);$('d-rng').value=n;$('d-inf').textContent='Cuadro '+(n+1)+' de 125 · '+(t%5).toFixed(2)+' s';
+  dc.clearRect(0,0,600,900);
+  ValoresAnimados.dibujar(dc,t,{valor:actual.k,x:640,y:450,ancho:1020,color:dBlanco?'#ffffff':actual.hex});
+  const n=Math.floor((t%5)*25+1e-6);$('d-rng').value=n;$('d-inf').textContent=dCorre?'3 s · 25 fps · sin fondo':'Cuadro '+(n+1)+' de 125 · '+(t%5).toFixed(2)+' s';
 }
 function bucle(now){
   if(corre){tp=(now-t0)/1000;sc.clearRect(0,0,480,480);SomosCotoAnimado.dibujar(sc,tp,{x:240,y:240,tamano:480,color:'#ffffff'})}
@@ -260,30 +317,42 @@ function bucle(now){
   requestAnimationFrame(bucle);
 }
 SomosCotoAnimado.dibujar(sc,0,{x:240,y:240,tamano:480,color:'#ffffff'});requestAnimationFrame(bucle);
+const FONDOS=[['claro','#f7f7f7'],['blanco','#ffffff'],['negro','#191919'],['color','']];
+let dFondo='claro';
+const COPIA='<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>';
+function copiar(t,b){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.title='Copiado';nota('Copiado: '+t)},()=>nota(t))}
+function pintarFondo(){const f=FONDOS.find(x=>x[0]===dFondo);$('d-v1').style.background=f[0]==='color'?actual.hex:f[1];
+  $('d-l1').textContent=(dBlanco?'En blanco':'A color')+', sobre '+(f[0]==='color'?'su mismo color':f[0]==='negro'?'fondo negro':f[0]==='blanco'?'fondo blanco':'fondo claro');
+  $('d-l1').style.color=f[0]==='negro'||f[0]==='color'?'#fff':'';
+  $('d-fon').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===dFondo)));if(!dCorre)pintarDet(dTp)}
+function ponerBlanco(si){dBlanco=si;$('d-mc').setAttribute('aria-pressed',String(!si));$('d-mb').setAttribute('aria-pressed',String(si));if(si&&(dFondo==='claro'||dFondo==='blanco'))dFondo='color';if(!si&&dFondo==='color')dFondo='claro';pintarFondo()}
 function abrir(v){
-  actual=v;dBlanco=false;dCorre=!matchMedia('(prefers-reduced-motion: reduce)').matches;dT0=performance.now();dTp=0;
+  actual=v;dBlanco=false;dFondo='claro';dCorre=!matchMedia('(prefers-reduced-motion: reduce)').matches;dT0=performance.now();dTp=0;
   $('det').style.setProperty('--c',v.hex);$('d-t').textContent=v.n;$('d-miga').textContent='Valores · '+v.n;requestAnimationFrame(()=>{const w=$('d-t').getBoundingClientRect().width;$('det').style.setProperty('--xm',Math.round(w+18)+'px')});
-  $('d-c').src='logos/'+v.k+'.svg';logoTxt(v.k).then(s=>{$('d-b').src=uri(blanco(s))},()=>{});
-  $('d-hex').replaceChildren(Plataforma.util.h('b',{textContent:v.hex}),document.createElement('br'),'RGB '+v.rgb,v.pan?document.createElement('br'):'',v.pan||'');
-  $('d-anim').classList.remove('blanco');$('d-fondo').textContent='Ver en blanco';$('d-play').textContent=dCorre?'Pausar':'Reproducir';
-  const dl=$('d-dl');dl.replaceChildren();
-  [['SVG',()=>bajarSVG(v.k)],['SVG blanco',()=>bajarSVG(v.k,true)],['PNG',()=>bajarPNG(v.k)],['Animación 25 fps · color',()=>bajarAnim(v.k,v.hex)],['Animación 25 fps · blanco',()=>bajarAnim(v.k,'#ffffff')]].forEach(([t,f],i)=>
-    dl.append(Plataforma.util.h('button',{type:'button',className:'b'+(i===3?' pri':''),textContent:t,onclick:f})));
-  pintarDet(0);$('capa').hidden=false;$('d-x').focus();
+  logoTxt(v.k).then(s=>{$('d-b').src=uri(blanco(s))},()=>{});
+  const fila=(et,val)=>{const b=Plataforma.util.h('button',{type:'button','aria-label':'Copiar '+et,title:'Copiar '+et,onclick:()=>copiar(val,b)});b.innerHTML=COPIA;return Plataforma.util.h('div',{className:'dhx'},[Plataforma.util.h('span',{},[Plataforma.util.h('small',{textContent:et}),Plataforma.util.h('b',{textContent:val})]),b])};
+  $('d-hex').replaceChildren(fila('HEX',v.hex),fila('RGB',v.rgb),v.pan?Plataforma.util.h('span',{className:'dpanto',textContent:v.pan}):'');
+  $('d-fon').replaceChildren(Plataforma.util.h('span',{textContent:'Fondo'}),...FONDOS.map(([k,c])=>{const b=Plataforma.util.h('button',{type:'button','data-f':k,'aria-label':'Fondo '+k,title:'Fondo '+k,onclick:()=>{dFondo=k;pintarFondo()}});b.style.background=c||v.hex;return b}));
+  const grupo=(t,items)=>Plataforma.util.h('div',{className:'ddl'},[Plataforma.util.h('small',{textContent:t}),Plataforma.util.h('div',{className:'bts'},items.map(([n,f,pri])=>Plataforma.util.h('button',{type:'button',className:'b'+(pri?' pri':''),onclick:f},[n])))]);
+  $('d-dl').replaceChildren(grupo('A color',[['SVG',()=>bajarSVG(v.k)],['PNG',()=>bajarPNG(v.k)],['Animación 25 fps',()=>bajarAnim(v.k,v.hex),true]]),grupo('En blanco',[['SVG',()=>bajarSVG(v.k,true)],['PNG',()=>bajarPNG(v.k,true)],['Animación 25 fps',()=>bajarAnim(v.k,'#ffffff')]]));
+  $('d-otros').replaceChildren(Plataforma.util.h('span',{textContent:'Otros valores'}),...VAL.filter(o=>o!==v).map(o=>{const b=Plataforma.util.h('button',{type:'button',onclick:()=>abrir(o)},[Plataforma.util.h('i'),o.n]);b.style.setProperty('--o',o.hex);return b}));
+  ponerPlay();ponerBlanco(false);pintarDet(0);$('capa').hidden=false;$('capa').scrollTop=0;$('d-x').focus();
 }
+function ponerPlay(){$('d-play').setAttribute('aria-label',dCorre?'Pausar':'Reproducir');$('d-pico').setAttribute('d',dCorre?'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z':'M8 5.5v13l10.5-6.5z')}
 function cerrar(){$('capa').hidden=true;actual=null}
 $('d-x').onclick=cerrar;$('capa').addEventListener('click',e=>{if(e.target===$('capa'))cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('capa').hidden)cerrar()});
-$('d-play').onclick=()=>{dCorre=!dCorre;$('d-play').textContent=dCorre?'Pausar':'Reproducir';if(dCorre)dT0=performance.now()-dTp*1000};
-$('d-rng').oninput=()=>{dCorre=false;$('d-play').textContent='Reproducir';dTp=$('d-rng').value/25;pintarDet(dTp)};
-$('d-fondo').onclick=()=>{dBlanco=!dBlanco;$('d-anim').classList.toggle('blanco',dBlanco);$('d-fondo').textContent=dBlanco?'Ver a color':'Ver en blanco';if(!dCorre)pintarDet(dTp)};
+$('d-play').onclick=()=>{dCorre=!dCorre;ponerPlay();if(dCorre)dT0=performance.now()-dTp*1000;else pintarDet(dTp)};
+$('d-rng').oninput=()=>{dCorre=false;ponerPlay();dTp=$('d-rng').value/25;pintarDet(dTp)};
+$('d-mc').onclick=()=>ponerBlanco(false);$('d-mb').onclick=()=>ponerBlanco(true);
+$('d-pngc').onclick=()=>bajarAnim(actual.k,actual.hex);$('d-pngb').onclick=()=>bajarAnim(actual.k,'#ffffff');
 
 /* ===== descargas */
 function guardar(blob,nombre){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function bajarSVG(k,enBlanco){logoTxt(k).then(s=>guardar(new Blob([enBlanco?blanco(s):s],{type:'image/svg+xml'}),k+(enBlanco?'-blanco':'')+'.svg'),()=>nota('No pude bajar el SVG. Probá de nuevo.'))}
-function bajarPNG(k){
-  logoTxt(k).then(s=>new Promise((ok,mal)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=2000;c.getContext('2d').drawImage(im,0,0,2000,2000);c.toBlob(b=>b?ok(b):mal(),'image/png')};im.onerror=mal;im.src=uri(s.replace(/width="109" height="109"/,'width="2000" height="2000"'))}))
-    .then(b=>guardar(b,k+'.png'),()=>nota('No pude armar el PNG. Probá de nuevo.'));
+function bajarPNG(k,enBlanco){
+  logoTxt(k).then(s=>enBlanco?blanco(s):s).then(s=>new Promise((ok,mal)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=2000;c.getContext('2d').drawImage(im,0,0,2000,2000);c.toBlob(b=>b?ok(b):mal(),'image/png')};im.onerror=mal;im.src=uri(s.replace(/width="109" height="109"/,'width="2000" height="2000"'))}))
+    .then(b=>guardar(b,k+(enBlanco?'-blanco':'')+'.png'),()=>nota('No pude armar el PNG. Probá de nuevo.'));
 }
 /* zip sin compresión (los PNG ya vienen comprimidos) */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();

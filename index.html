@@ -158,7 +158,7 @@ function filas(id,items,fila,vacio,url){
 function pintar(d){
   const url=U().url,H=new Date();
   if(d.car.error){$('n-car').textContent='No pude leer Carteleras.';['k-sub','k-atr','k-baj'].forEach(k=>$(k).textContent='–');filas('l-car',[],null,'No pude leer Carteleras. Probá de nuevo en un rato.',url.car)}
-  else{const c=d.car,sub=c.items.filter(i=>i.tipo==='subir'),atr=sub.filter(i=>i.pill[0]==='PENDIENTE'),baj=c.items.filter(i=>i.tipo==='baja');
+  else{const c=d.car,sub=c.items.filter(i=>i.tipo==='subir'),atr=sub.filter(i=>i.pill[0]==='PENDIENTE'),baj=c.items.filter(i=>i.tipo==='baja'&&i.pill[0]==='DAR DE BAJA');
     nums('n-car',[[c.enPantalla,'en pantalla'],[atr.length,atr.length===1?'pendiente':'pendientes',atr.length>0]]);
     $('k-sub').textContent=sub.length-atr.length;$('k-atr').textContent=atr.length;$('k-baj').textContent=baj.length;
     filas('l-car',c.items,it=>h('a',{className:'fila',href:url.car,style:'--b:'+(it.tipo==='baja'?'#ee711e':it.pill[1]==='p-r'?'#e64535':'#fdc62f')},[h('span',{className:'q'},[h('small',{textContent:(it.tipo==='baja'?'Bajar ':'Subir ')+U().diaCorto(it.f)}),h('b',{textContent:it.nom})]),pill(it.pill)]),'Nada para subir ni dar de baja esta semana.',url.car);}

@@ -136,7 +136,9 @@
         else if (it.tipo === 'baja' && it.f < H) avisos.push({ k: 'car-baja-' + it.id + '-' + it.f, app: 'car', txt: 'Hay que dar de baja «' + it.nom + '»', t: masDias(it.f, 1) });
       });
       var enPantalla = docs.filter(function (c) { return c.publicada && !c.bajada && (!c.fechaHasta || c.fechaHasta >= H); }).length;
-      return { items: items, avisos: avisos, n: items.length, enPantalla: enPantalla };
+      /* el número del menú suma lo mismo que los tres números de Carteleras: para subir (7 días), pendientes y bajas ya vencidas */
+      var n = items.filter(function (it) { return it.tipo === 'subir' || it.f < H; }).length;
+      return { items: items, avisos: avisos, n: n, enPantalla: enPantalla };
     });
   }
   /* Plantillas: los envíos solo se leen con la sesión de Jony que se abre en Plantillas (mismo navegador) */

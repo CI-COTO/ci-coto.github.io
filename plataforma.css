@@ -410,3 +410,6 @@ html.pf-on #os,html.pf-on #os *{scrollbar-color:var(--pf-rojo) transparent!impor
   html.pf-on ::-webkit-scrollbar-thumb:hover{background:var(--pf-osc);border:2px solid transparent;background-clip:padding-box}
   html.pf-on .pf-side ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.6);background-clip:padding-box}
 }
+/* v2.0: mientras la plataforma se arma (unas décimas de segundo) la página no se muestra, así no aparece el diseño viejo */
+html.pf-carga{background:#efefef}
+html.pf-carga body{visibility:hidden}

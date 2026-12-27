@@ -651,6 +651,7 @@
       if (montado) return;
       cfg = opciones || {}; cfg.app = cfg.app || 'ini';
       armar(); montado = true; sync(); pintarAvisos(); avisarPerfil();
+      requestAnimationFrame(function () { document.documentElement.classList.remove('pf-carga'); });
       /* v2.0: los círculos sueltos del fondo, como en los bocetos (Inicio ya tiene los suyos) */
       if (!document.querySelector('body > .fondo')) document.body.insertBefore(h('div', { className: 'pf-fondo', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6].map(function (i) { return h('i', { className: 'pf-f' + i }); })), document.body.firstChild);
       new MutationObserver(programar).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });

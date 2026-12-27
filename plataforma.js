@@ -34,7 +34,7 @@
   })();
   var SRC = document.currentScript && document.currentScript.src;
   var BASE = SRC ? new URL('./', SRC).pathname : '/';
-  var VERSION = 'v2.01';
+  var VERSION = 'v2.02';
   var URL_APP = { ini: BASE, car: BASE + 'carteleras/', pla: BASE + 'plantillas/', reu: BASE + 'reuniones/', mai: BASE + 'mails/', val: BASE + 'valores/', ayu: BASE + 'guia/' };
   var APPS = [['car', 'Carteleras'], ['reu', 'Reuniones'], ['pla', 'Plantillas']];
   var SOLO_JONY = [['val', 'Valores']];   // solo se ven con el usuario Jony (es un nombre sin contraseña: esconde, no protege)
@@ -228,15 +228,19 @@
   /* ===== perfil en la nube (plantillasform, colección perfiles: {json, u}) */
   function clave(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
   var PERFIL_CAMBIO_K = 'somoscoto.perfilCambio';
-  var nube = { ok: true, timer: 0, trayendo: false, lista: null };
+  /* v2.02: PEND_K = lo que se cambió acá y todavía no subió ({avatar, color, nombre: cuándo}); DE_K = de quién son la foto, el color y los leídos de este navegador */
+  var PEND_K = 'somoscoto.perfilPend', DE_K = 'somoscoto.perfilDe';
+  /* ut[clave] = versión del perfil leída de la nube ('' = no existe): se escribe solo si sigue siendo esa */
+  var nube = { ok: true, timer: 0, trayendo: false, otra: false, falta: false, vueltas: 0, ut: {}, lista: null };
   function perfilURL(ruta) { return 'https://firestore.googleapis.com/v1/projects/' + FS.pla.p + '/databases/(default)/documents/' + ruta; }
   /* null = no existe; lanza error si no se pudo leer (sin regla, sin red) */
   function perfilLeer(n) {
     var c = clave(n); if (!c) return Promise.resolve(null);
     return fetch(perfilURL('perfiles/' + c) + '?key=' + FS.pla.k).then(function (r) {
-      if (r.status === 404) return null;
+      if (r.status === 404) { nube.ut[c] = ''; return null; }
       if (!r.ok) throw new Error(r.status);
       return r.json().then(function (d) {
+        nube.ut[c] = d.updateTime || '';
         var f = campos(d.fields || {}), p = null;
         try { p = JSON.parse(f.json || 'null'); } catch (e) {}
         if (!p || typeof p !== 'object') return null;
@@ -259,38 +263,77 @@
     return out;
   }
   function perfilLocal() { return { nombre: miNombre(), avatar: miAvatar(), color: miColor(), leidos: leidosLimpios(leer(LEIDOS_K, {})) }; }
-  function perfilSubir() {
-    clearTimeout(nube.timer); nube.timer = 0;
-    var p = perfilLocal(), c = clave(p.nombre); if (!c || !nube.ok) return Promise.resolve(false);
-    var u = new Date().toISOString();
-    return fetch(perfilURL('perfiles/' + c) + '?key=' + FS.pla.k, { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(p) }, u: { stringValue: u } } }) }).then(function (r) {
-      if (r.status === 403 || r.status === 400) nube.ok = false;   // la regla todavía no está publicada: queda en el navegador
-      return r.ok;
-    }, function () { return false; });
+  /* Escribe el perfil solo si en la nube sigue la versión que se leyó (ut) o, sin ut, solo si no existe.
+     Devuelve 'ok', 'choque' (otra compu escribió antes, o ese nombre ya existe) o 'regla' (no publicada); sin red, falla. */
+  function perfilEscribir(p, ut, alSalir) {
+    var c = clave(p.nombre), cond = ut ? 'currentDocument.updateTime=' + encodeURIComponent(ut) : 'currentDocument.exists=false';
+    return fetch(perfilURL('perfiles/' + c) + '?key=' + FS.pla.k + '&' + cond, { method: 'PATCH', keepalive: !!alSalir, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(p) }, u: { stringValue: new Date().toISOString() } } }) }).then(function (r) {
+      if (r.status === 409) return 'choque';
+      if (r.status === 403) { nube.ok = false; return 'regla'; }   // la regla todavía no está publicada: queda en el navegador
+      return r.json().then(function (d) {
+        if (r.ok) { nube.ut[c] = d.updateTime || ''; return 'ok'; }
+        if (r.status === 404 || (d.error && d.error.status === 'FAILED_PRECONDITION')) return 'choque';
+        throw new Error(r.status);
+      });
+    });
   }
-  function perfilProgramar() { guardar(PERFIL_CAMBIO_K, Date.now()); if (!nube.ok) return; clearTimeout(nube.timer); nube.timer = setTimeout(perfilSubir, 1500); }
-  /* une lo del navegador con lo de la nube: foto y color, lo más nuevo; avisos leídos, la suma de los dos */
-  function perfilAplicar(p, reemplazar) {
+  function perfilProgramar(que) {
+    if (que) { var q = leer(PEND_K, null) || {}; q[que] = Date.now(); guardar(PEND_K, q); }
+    guardar(PERFIL_CAMBIO_K, Date.now()); if (!nube.ok) return;
+    clearTimeout(nube.timer); nube.timer = setTimeout(perfilTraer, 1500);
+  }
+  /* al cerrar la página o cambiar de usuario no hay tiempo de leer: se escribe solo si nadie tocó el perfil. Si no se pudo, se sube la próxima vez */
+  function perfilApurar() {
+    if (!nube.timer) return;
+    clearTimeout(nube.timer); nube.timer = 0;
+    var p = perfilLocal(), c = clave(p.nombre);
+    if (c && nube.ok && nube.ut[c] && leer(DE_K, '') === c) perfilEscribir(p, nube.ut[c], true).catch(function () {});
+  }
+  /* lo del navegador era de otra persona: no se mezcla con la que entra */
+  function perfilVaciar() { guardar(AV_K, ''); guardar(COL_K, ''); guardar(LEIDOS_K, {}); guardar(PEND_K, {}); guardar(PERFIL_CAMBIO_K, 0); }
+  /* une lo del navegador con lo de la nube: foto y color, los de la nube salvo que se hayan cambiado acá y falten subir; avisos leídos, la suma de los dos */
+  function perfilAplicar(p) {
     if (!p) return false;
-    var cambio = false, local = leer(PERFIL_CAMBIO_K, 0), nuevoAllá = Date.parse(p.u || '') > local;
-    if (p.avatar && AVATARES.some(function (a) { return a[0] === p.avatar; }) && (reemplazar || nuevoAllá || !miAvatar()) && p.avatar !== miAvatar()) { guardar(AV_K, p.avatar); cambio = true; }
-    if (p.color && COLORES.some(function (c) { return c[0] === p.color; }) && (reemplazar || nuevoAllá || !miColor()) && p.color !== miColor()) { guardar(COL_K, p.color); cambio = true; }
-    var L = reemplazar ? {} : leer(LEIDOS_K, {}), R = p.leidos || {}, antes = JSON.stringify(leidosLimpios(L));
+    var cambio = false, pend = leer(PEND_K, null), nuevoAllá = Date.parse(p.u || '') > leer(PERFIL_CAMBIO_K, 0);
+    function toma(que, mio) { return !mio || (pend ? !pend[que] : nuevoAllá); }   // sin PEND_K (venía de una versión anterior), gana lo más nuevo
+    if (p.avatar && AVATARES.some(function (a) { return a[0] === p.avatar; }) && p.avatar !== miAvatar() && toma('avatar', miAvatar())) { guardar(AV_K, p.avatar); cambio = true; }
+    if (p.color && COLORES.some(function (c) { return c[0] === p.color; }) && p.color !== miColor() && toma('color', miColor())) { guardar(COL_K, p.color); cambio = true; }
+    var L = leer(LEIDOS_K, {}), R = p.leidos || {}, antes = JSON.stringify(leidosLimpios(L));
     for (var k in R) if (typeof R[k] === 'number' && !(L[k] >= R[k])) L[k] = R[k];
     L = leidosLimpios(L);
-    if (JSON.stringify(L) !== antes || reemplazar) { guardar(LEIDOS_K, L); cambio = true; }
+    if (JSON.stringify(L) !== antes) { guardar(LEIDOS_K, L); cambio = true; }
     return cambio;
   }
+  /* v2.02: siempre lee, combina y recién ahí escribe. Si no se pudo leer, no escribe nada (antes subía un perfil vacío) */
   function perfilTraer() {
-    var n = miNombre(); if (!n || nube.trayendo) return;
+    clearTimeout(nube.timer); nube.timer = 0;
+    var n = miNombre(), c = clave(n); if (!c) return;
+    if (nube.trayendo) { nube.otra = true; return; }
     nube.trayendo = true;
     perfilLeer(n).then(function (p) {
+      if (clave(miNombre()) !== c) { nube.otra = true; return; }
+      var de = leer(DE_K, ''), otro = !!(p && de && de !== c);   // el nombre se cambió desde otro lado (Plantillas) y es de alguien que ya tenía perfil
+      if (otro) perfilVaciar();
+      if (perfilAplicar(p) || otro) { sync(); pintarAvisos(); avisarPerfil(); }
+      guardar(DE_K, c);
+      var loc = perfilLocal(), pend = leer(PEND_K, null) || {};
+      if (p && p.nombre && !pend.nombre) loc.nombre = clave(p.nombre) === c ? String(p.nombre) : loc.nombre;
+      function subido() {
+        var q = leer(PEND_K, null) || {}; for (var k in pend) if (q[k] === pend[k]) delete q[k];
+        guardar(PEND_K, q); nube.falta = false; nube.vueltas = 0;
+      }
+      if (p && p.nombre === loc.nombre && (p.avatar || '') === loc.avatar && (p.color || '') === loc.color && JSON.stringify(leidosLimpios(p.leidos || {})) === JSON.stringify(loc.leidos)) return subido();
+      if (!nube.ok) return;
+      return perfilEscribir(loc, nube.ut[c]).then(function (x) {
+        if (x === 'ok') subido();
+        else if (x === 'choque' && ++nube.vueltas < 5) nube.otra = true;
+        else if (x === 'choque') { nube.vueltas = 0; nube.falta = true; }
+      });
+    }).catch(function () { nube.falta = true; }).then(function () {
       nube.trayendo = false;
-      if (perfilAplicar(p, false)) { sync(); pintarAvisos(); avisarPerfil(); }
-      var loc = perfilLocal();
-      if (!p || p.avatar !== loc.avatar || p.color !== loc.color || JSON.stringify(leidosLimpios(p.leidos || {})) !== JSON.stringify(loc.leidos)) perfilSubir();
-    }, function () { nube.trayendo = false; });
+      if (nube.otra) { nube.otra = false; perfilTraer(); }
+    });
   }
   function avisarPerfil() {
     var c = miColor() || '#e64535';
@@ -353,11 +396,14 @@
     el.noti = h('div', { className: 'pf-noti', hidden: true, role: 'dialog', 'aria-label': 'Avisos' }, [h('h2', {}, ['Avisos', el.leerTodo]), el.nLista]);
 
     /* cambiar nombre */
-    el.nIn = h('input', { className: 'pf-in', type: 'text', maxLength: 40, autocomplete: 'name', autocapitalize: 'words', enterKeyHint: 'go', id: 'pf-nom-in', onkeydown: function (e) { if (e.key === 'Enter') guardarNombre(); } });
+    el.nIn = h('input', { className: 'pf-in', type: 'text', maxLength: 40, autocomplete: 'name', autocapitalize: 'words', enterKeyHint: 'go', id: 'pf-nom-in', oninput: limpiarNombre, onkeydown: function (e) { if (e.key === 'Enter') guardarNombre(); } });
     el.nNo = h('button', { type: 'button', className: 'pf-no', textContent: 'Cancelar', onclick: function () { el.nombre.hidden = true; } });
+    el.nErr = h('p', { className: 'pf-err', hidden: true, role: 'alert' });
+    el.nSug = h('div', { className: 'pf-sug', hidden: true });
+    el.nOk = h('button', { type: 'button', className: 'pf-ok', textContent: 'Listo', onclick: guardarNombre });
     el.nombre = h('div', { className: 'pf-capa pf-velo', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pf-nom-t' },
       h('div', { className: 'pf-caja' }, [h('h2', { id: 'pf-nom-t', textContent: 'Cambiar nombre' }), h('p', { textContent: 'Es el mismo nombre en toda la plataforma. Tu foto, tu color y tus avisos leídos pasan al nombre nuevo.' }),
-        h('label', { htmlFor: 'pf-nom-in', textContent: 'Tu nombre' }), el.nIn, h('div', { className: 'pf-bots' }, [el.nNo, h('button', { type: 'button', className: 'pf-ok', textContent: 'Listo', onclick: guardarNombre })])]));
+        h('label', { htmlFor: 'pf-nom-in', textContent: 'Tu nombre' }), el.nIn, el.nErr, el.nSug, h('div', { className: 'pf-bots' }, [el.nNo, el.nOk])]));
     /* fotos */
     el.fTit = h('h2', { id: 'pf-f-t' });
     el.fGrilla = h('div', { className: 'pf-f-grilla' });
@@ -477,7 +523,7 @@
   function cambiarNombre() {
     if (cfg.cambiarNombre) { cfg.cambiarNombre(); return; }
     if (!miNombre()) { abrirBienvenida(true); return; }
-    el.nIn.value = miNombre(); el.nNo.hidden = false; el.nombre.hidden = false;
+    limpiarNombre(); el.nIn.value = miNombre(); el.nNo.hidden = false; el.nombre.hidden = false;
     setTimeout(function () { el.nIn.focus(); }, 0);
   }
   function ponerNombre(n) {
@@ -485,17 +531,44 @@
     document.dispatchEvent(new CustomEvent('pf:nombre', { detail: n }));
     if (antes.toLowerCase() !== n.toLowerCase()) cargar();
   }
-  function guardarNombre() {
-    var n = el.nIn.value.trim().slice(0, 40); if (!n) { el.nIn.focus(); return; }
-    el.nombre.hidden = true; ponerNombre(n); perfilProgramar();
+  /* v2.02: un nombre nuevo se reserva creando su perfil solo si no existe; nunca se pisa el de otra persona */
+  function perfilReservar(p) { return nube.ok ? perfilEscribir(p, '') : Promise.resolve('regla'); }
+  function yaExiste(err, cont, n) {
+    err.textContent = 'Ya hay una cuenta con el nombre «' + n + '». Si no es tuya, elegí otro (por ejemplo, sumá tu apellido).'; err.hidden = false;
+    function pintar(p) {
+      var f = h('span', { className: 'pf-av' }); fotoEn(f, n, p && AVATARES.some(function (a) { return a[0] === p.avatar; }) ? p.avatar : '');
+      f.style.setProperty('--c', p && COLORES.some(function (c) { return c[0] === p.color; }) ? p.color : '#e64535');
+      var b = h('button', { type: 'button', className: 'pf-sug-op', onclick: function () {
+        b.disabled = true;
+        perfilLeer(n).then(function (q) { entrarComo(n, q); }, function () { b.disabled = false; err.textContent = SIN_RED; });
+      } }, [f, h('span', {}, ['Es mía: entrar como ', h('b', { textContent: p && p.nombre ? String(p.nombre).slice(0, 40) : n })])]);
+      cont.replaceChildren(b); cont.hidden = false; cont.scrollIntoView({ block: 'center' });
+    }
+    pintar(null); perfilLeer(n).then(function (p) { if (!cont.hidden) pintar(p); }, function () {});
   }
+  var SIN_RED = 'No pudimos comprobar ese nombre. Fijate la conexión y probá de nuevo.';
+  function guardarNombre() {
+    if (el.nOk.disabled) return;
+    var n = el.nIn.value.trim().slice(0, 40), c = clave(n); if (!n) { el.nIn.focus(); return; }
+    limpiarNombre();
+    if (!c || c === clave(miNombre())) { el.nombre.hidden = true; ponerNombre(n); perfilProgramar('nombre'); return; }
+    var p = perfilLocal(); p.nombre = n; el.nOk.disabled = true;
+    perfilReservar(p).then(function (x) {
+      if (el.nombre.hidden) return;   // canceló mientras se comprobaba
+      if (x === 'choque') { yaExiste(el.nErr, el.nSug, n); return; }
+      clearTimeout(nube.timer); nube.timer = 0;
+      guardar(DE_K, c); if (x === 'ok') guardar(PEND_K, {});
+      el.nombre.hidden = true; ponerNombre(n); avisar('Listo, ahora sos ' + n + '.');
+    }).catch(function () { el.nErr.textContent = SIN_RED; el.nErr.hidden = false; }).then(function () { el.nOk.disabled = false; });
+  }
+  function limpiarNombre() { el.nErr.hidden = true; el.nSug.hidden = true; }
   function abrirFotos(primera) {
     var yo = miAvatar();
     el.fTit.textContent = primera ? '¡Hola, ' + miNombre() + '! Elegí tu foto' : 'Elegí tu foto de perfil';
     el.fNo.textContent = primera ? 'Ahora no' : 'Cancelar';
     el.fGrilla.replaceChildren.apply(el.fGrilla, AVATARES.map(function (a) {
       return h('button', { type: 'button', className: 'pf-f-op' + (a[0] === yo ? ' pf-on' : ''), 'aria-label': a[1], title: a[1], 'aria-pressed': String(a[0] === yo), onclick: function () {
-        guardar(AV_K, a[0]); cerrarFotos(); sync(); avisarPerfil(); perfilProgramar(); avisar('Listo, ya tenés tu foto');
+        guardar(AV_K, a[0]); cerrarFotos(); sync(); avisarPerfil(); perfilProgramar('avatar'); avisar('Listo, ya tenés tu foto');
       } }, h('img', { src: avSrc(a[0]), alt: '', width: 256, height: 256 }));
     }));
     el.fotos.hidden = false;
@@ -509,7 +582,7 @@
     }));
   }
   function abrirColores() {
-    function pintar() { botonesColor(el.cGrilla, miColor(), function (c) { guardar(COL_K, c); sync(); avisarPerfil(); perfilProgramar(); pintar(); el.cGrilla.querySelector('.pf-on').focus(); }); }
+    function pintar() { botonesColor(el.cGrilla, miColor(), function (c) { guardar(COL_K, c); sync(); avisarPerfil(); perfilProgramar('color'); pintar(); el.cGrilla.querySelector('.pf-on').focus(); }); }
     pintar(); el.colores.hidden = false;
     (el.cGrilla.querySelector('.pf-on') || el.cGrilla.querySelector('button')).focus({ preventScroll: true });
   }
@@ -524,16 +597,17 @@
     /* primera vez */
     el.bFoto = h('span', { className: 'pf-av pf-av-xl' });
     el.bFotos = h('div', { className: 'pf-b-fotos', role: 'group', 'aria-label': 'Fotos' });
-    el.bIn = h('input', { className: 'pf-in', type: 'text', maxLength: 40, autocomplete: 'name', autocapitalize: 'words', placeholder: '¿Cómo te llamamos?', id: 'pf-b-in', oninput: pintarFotoBien, onkeydown: function (e) { if (e.key === 'Enter') empezar(); } });
+    el.bIn = h('input', { className: 'pf-in', type: 'text', maxLength: 40, autocomplete: 'name', autocapitalize: 'words', placeholder: '¿Cómo te llamamos?', id: 'pf-b-in', oninput: function () { el.bErr.hidden = true; el.bSug.hidden = true; pintarFotoBien(); }, onkeydown: function (e) { if (e.key === 'Enter') empezar(); } });
     el.bCols = h('div', { className: 'pf-colores pf-colores-c', role: 'group', 'aria-label': 'Colores' });
-    el.bErr = h('p', { className: 'pf-err', hidden: true });
+    el.bErr = h('p', { className: 'pf-err', hidden: true, role: 'alert' });
+    el.bSug = h('div', { className: 'pf-sug', hidden: true });
+    el.bOk = h('button', { type: 'button', className: 'pf-ok pf-ok-g', onclick: empezar }, [h('span', { textContent: 'Empezar' }), ico('der')]);
     el.bPrimera = h('div', { className: 'pf-b-paso' }, [
       h('h2', { textContent: '¡Te damos la bienvenida!' }),
       h('div', { className: 'pf-b-foto' }, [el.bFoto, h('div', {}, [h('b', { textContent: 'Seleccionar foto' }), h('span', { textContent: 'Elegí una de las fotos de abajo.' })])]),
       el.bFotos,
       h('label', { htmlFor: 'pf-b-in', textContent: 'Tu nombre' }), el.bIn,
-      h('div', { className: 'pf-b-col' }, [h('b', { textContent: 'Elegí tu color' }), h('span', { textContent: 'Se usa en tu inicial y en el borde de tu foto' })]), el.bCols, el.bErr,
-      h('button', { type: 'button', className: 'pf-ok pf-ok-g', onclick: empezar }, [h('span', { textContent: 'Empezar' }), ico('der')]),
+      h('div', { className: 'pf-b-col' }, [h('b', { textContent: 'Elegí tu color' }), h('span', { textContent: 'Se usa en tu inicial y en el borde de tu foto' })]), el.bCols, el.bErr, el.bSug, el.bOk,
       h('button', { type: 'button', className: 'pf-alt', textContent: 'Ya tengo cuenta', onclick: function () { pasoIngreso(); } }),
       h('p', { className: 'pf-b-nota', textContent: 'Lo podés cambiar cuando quieras desde tu perfil.' })
     ]);
@@ -609,14 +683,20 @@
   }
   function abrirIngreso(cancelable) { el.bNo.hidden = !cancelable; el.bien.hidden = false; el.bIn.value = ''; pasoIngreso(); logoAnimar(); }
   function empezar() {
-    var n = el.bIn.value.trim().slice(0, 40);
+    if (el.bOk.disabled) return;
+    var n = el.bIn.value.trim().slice(0, 40), c = clave(n), av = bien.av || '', col = bien.col || '';
+    el.bSug.hidden = true;
     if (!n) { el.bErr.textContent = 'Escribí tu nombre para empezar.'; el.bErr.hidden = false; el.bIn.focus(); return; }
-    guardar(AV_K, bien.av || ''); guardar(COL_K, bien.col || '');
-    if (n.toLowerCase() !== miNombre().toLowerCase()) guardar(LEIDOS_K, {});
-    guardar(BIEN_K, true); el.bien.hidden = true; ponerNombre(n);
-    /* si ese nombre ya tenía perfil, se suman sus avisos leídos; la foto y el color son los que acaba de elegir */
-    perfilLeer(n).then(function (p) { if (p) { perfilAplicar({ leidos: p.leidos, u: '' }, false); pintarAvisos(); } perfilProgramar(); }, function () { perfilProgramar(); });
-    if (!bien.av) setTimeout(function () { abrirFotos(true); }, 300);
+    el.bErr.hidden = true; el.bOk.disabled = true;
+    function listo(reservado) {
+      perfilApurar(); perfilVaciar(); guardar(AV_K, av); guardar(COL_K, col); guardar(DE_K, c);
+      guardar(BIEN_K, true); el.bien.hidden = true; ponerNombre(n); pintarAvisos();
+      if (!reservado) perfilTraer();   // sin red: se entra igual y, cuando vuelva, si ese nombre ya tenía perfil manda el de la nube
+      if (!av) setTimeout(function () { abrirFotos(true); }, 300);
+    }
+    (c ? perfilReservar({ nombre: n, avatar: av, color: col, leidos: {} }) : Promise.resolve('regla')).then(function (x) {
+      if (x === 'choque') yaExiste(el.bErr, el.bSug, n); else listo(true);
+    }, function () { listo(false); }).then(function () { el.bOk.disabled = false; });
   }
   function sugerir() {
     var q = clave(el.iIn.value), l = nube.lista || [];
@@ -631,16 +711,16 @@
     var n = el.iIn.value.trim().slice(0, 40);
     if (!n) { el.iErr.textContent = 'Escribí tu nombre para entrar.'; el.iErr.hidden = false; el.iIn.focus(); return; }
     el.iOk.disabled = true; el.iErr.hidden = true;
-    function listo(p) {
-      el.iOk.disabled = false;
-      var otro = n.toLowerCase() !== miNombre().toLowerCase();
-      if (otro) { guardar(AV_K, ''); guardar(COL_K, ''); guardar(LEIDOS_K, {}); guardar(PERFIL_CAMBIO_K, 0); }
-      if (p) { perfilAplicar(p, true); n = String(p.nombre || n).slice(0, 40); }
-      guardar(BIEN_K, true); el.bien.hidden = true; ponerNombre(n); pintarAvisos();
-      avisar(p ? '¡Hola de nuevo, ' + n + '!' : 'Entraste como ' + n + '.');
-      if (!p) perfilProgramar();
-    }
-    perfilLeer(n).then(listo, function () { listo(null); });
+    perfilLeer(n).then(function (p) { entrarComo(n, p); }, function (e) { entrarComo(n, null, e.message !== '403'); }).then(function () { el.iOk.disabled = false; });
+  }
+  /* entra con una cuenta: si lo del navegador era de otra persona, no se mezcla. sinRed = no se pudo leer: se entra igual, pero no se sube nada hasta poder leer */
+  function entrarComo(n, p, sinRed) {
+    if (p && p.nombre && clave(p.nombre) === clave(n)) n = String(p.nombre).slice(0, 40);
+    if ((leer(DE_K, '') || clave(miNombre())) !== clave(n)) { perfilApurar(); perfilVaciar(); }
+    perfilAplicar(p); guardar(DE_K, clave(n));
+    guardar(BIEN_K, true); el.bien.hidden = true; el.nombre.hidden = true; ponerNombre(n); pintarAvisos();
+    avisar(p ? '¡Hola de nuevo, ' + n + '!' : sinRed ? 'Entraste como ' + n + '. Si ya tenías foto y color, aparecen cuando vuelva la conexión.' : 'Entraste como ' + n + '.');
+    perfilTraer();
   }
 
   /* ===== avisos */
@@ -718,9 +798,10 @@
       if (!miNombre()) abrirBienvenida(false);
       cargar(); perfilTraer();
       window.addEventListener('resize', programar);
-      setInterval(function () { if (!document.hidden) cargar(); }, 60000);
-      document.addEventListener('visibilitychange', function () { if (!document.hidden) { cargar(); sync(); perfilTraer(); } else if (nube.timer) perfilSubir(); });
-      window.addEventListener('pagehide', function () { if (nube.timer) perfilSubir(); });
+      setInterval(function () { if (!document.hidden) { cargar(); if (nube.falta) perfilTraer(); } }, 60000);
+      window.addEventListener('online', perfilTraer);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { cargar(); sync(); perfilTraer(); } else perfilApurar(); });
+      window.addEventListener('pagehide', perfilApurar);
     },
     actualizar: function () { sync(); cargar(); },
     datos: function () { return datos; },

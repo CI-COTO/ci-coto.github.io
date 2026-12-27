@@ -202,7 +202,8 @@ html.pf-mini .pf-subbar:not(:empty){display:flex}
 .pf-b-x:hover{background:var(--pf-soft);color:var(--pf-ink)}
 .pf-b-x[hidden]{display:none}
 .pf-err{color:var(--pf-osc);font-size:13px;font-weight:600;margin:0}
-.pf-err[hidden]{display:none}
+.pf-caja p.pf-err{color:var(--pf-osc);font-size:13px;margin:0 0 10px}.pf-caja .pf-sug{margin-bottom:14px}
+.pf-err[hidden],.pf-caja p.pf-err[hidden]{display:none}
 .pf-sug{display:flex;flex-direction:column;gap:6px}
 .pf-sug[hidden]{display:none}
 .pf-sug-op{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:var(--pf-soft);font-size:14px}

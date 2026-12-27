@@ -121,6 +121,25 @@ h2{font-family:Dosis,sans-serif;font-weight:700;font-size:24px;margin:32px 0 14p
   .val .hx i{width:10px;height:10px;border-radius:50%}
   .val::after{content:"";width:9px;height:9px;border:solid #999;border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:8px;flex:none}
 }
+.x-t,#d-miga{display:none}
+@media (min-width:821px){
+  /* v2.0: el detalle de un valor se abre como página, como en el boceto: vistas a la izquierda y color, descargas y el valor a la derecha */
+  .capa{left:var(--pf-izq);background:#f0f0f0;padding:30px 40px 50px;z-index:880}
+  body:has(#capa:not([hidden])) .pf-top{z-index:990;pointer-events:none}
+  body:has(#capa:not([hidden])) .pf-top>*{pointer-events:auto}
+  .det{background:none;box-shadow:none;border-radius:0;padding:0;max-width:1112px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px 20px;align-items:start}
+  .det>*{grid-column:1/-1}
+  #d-miga{display:block;grid-row:1;color:var(--sub);font-size:14px;font-weight:600;margin:0}
+  .det h3{grid-row:2;grid-column:1/2;font-size:46px;justify-self:start;padding-bottom:12px}
+  .det .x{grid-row:2;grid-column:1/-1;position:static;justify-self:start;align-self:center;width:auto;height:auto;line-height:1.2;font-size:14px;font-weight:700;color:var(--rojo);margin-left:var(--xm,300px);border-radius:8px;padding:4px 6px}
+  .det .x:hover{background:#fdecea;color:var(--rojo)}
+  .x-t{display:inline}.x-c{display:none}
+  .det .dos{grid-row:3;grid-column:1/2;margin:0;background:#fff;border-radius:24px;box-shadow:var(--sombra);padding:16px;gap:14px}
+  .det .anim{grid-row:4;grid-column:1/2;margin:0;background:#fff;border-radius:24px;box-shadow:var(--sombra)}
+  .det .grilla{grid-row:3/5;grid-column:2/3;grid-template-columns:1fr;margin:0;gap:16px}
+  .det .cuadro{background:#fff;border:0;border-radius:22px;box-shadow:var(--sombra);padding:18px 20px}
+  .det .cuadro h4{font-family:Dosis,sans-serif;font-size:19px;letter-spacing:0;text-transform:none;color:var(--ink)}
+}
 </style>
 </head>
 <body>
@@ -169,7 +188,8 @@ h2{font-family:Dosis,sans-serif;font-weight:700;font-size:24px;margin:32px 0 14p
 
 <div class="capa" id="capa" hidden role="dialog" aria-modal="true" aria-labelledby="d-t">
   <div class="det" id="det">
-    <button class="x" type="button" id="d-x" aria-label="Cerrar">×</button>
+    <button class="x" type="button" id="d-x" aria-label="Volver a todos los valores"><span class="x-t">‹ Todos los valores</span><span class="x-c" aria-hidden="true">×</span></button>
+    <p class="miga" id="d-miga"></p>
     <h3 id="d-t"></h3>
     <div class="dos">
       <div class="ver"><img id="d-c" alt=""><span>A color</span></div>
@@ -242,7 +262,7 @@ function bucle(now){
 SomosCotoAnimado.dibujar(sc,0,{x:240,y:240,tamano:480,color:'#ffffff'});requestAnimationFrame(bucle);
 function abrir(v){
   actual=v;dBlanco=false;dCorre=!matchMedia('(prefers-reduced-motion: reduce)').matches;dT0=performance.now();dTp=0;
-  $('det').style.setProperty('--c',v.hex);$('d-t').textContent=v.n;
+  $('det').style.setProperty('--c',v.hex);$('d-t').textContent=v.n;$('d-miga').textContent='Valores · '+v.n;requestAnimationFrame(()=>{const w=$('d-t').getBoundingClientRect().width;$('det').style.setProperty('--xm',Math.round(w+18)+'px')});
   $('d-c').src='logos/'+v.k+'.svg';logoTxt(v.k).then(s=>{$('d-b').src=uri(blanco(s))},()=>{});
   $('d-hex').replaceChildren(Plataforma.util.h('b',{textContent:v.hex}),document.createElement('br'),'RGB '+v.rgb,v.pan?document.createElement('br'):'',v.pan||'');
   $('d-anim').classList.remove('blanco');$('d-fondo').textContent='Ver en blanco';$('d-play').textContent=dCorre?'Pausar':'Reproducir';

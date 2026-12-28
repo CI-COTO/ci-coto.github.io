@@ -215,12 +215,15 @@
       var curso = [], viene = 0;
       docs.forEach(function (d) {
         var t = d.t; if (!t || !t.nombre || t.reunion !== ult) return;
+        /* igual que enBlanco() e info() de Reuniones: la tarea está Completada si todas sus piezas están en Lista; las que siguen en blanco no cuentan.
+           Las completadas salen de En curso y de Lo que viene, como en el Tablero */
+        var ps = (t.piezas || []).filter(function (p) { return (p.estado || 'Por empezar') !== 'Por empezar' || ['pieza', 'equipo', 'limite', 'necesita', 'comentario'].some(function (c) { return String(p[c] || '').trim(); }); }), pe = ps.filter(function (p) { return p.estado !== 'Lista'; });
+        if (ps.length && !pe.length) return;
         if (t.etapa === 'viene') { viene++; return; }
-        var ps = (t.piezas || []).filter(function (p) { return String(p.pieza || '').trim(); }), pe = ps.filter(function (p) { return p.estado !== 'Lista'; });
         var p0 = pe[0] || ps[0] || {}, quien = String(t.por || '').trim();
-        curso.push({ id: d.id, nom: t.nombre, eq: p0.equipo || '', quien: quien && quien.toLowerCase() === yo ? 'Vos' : quien, av: t.porAv || '', estado: pe.length ? (p0.estado || 'Por empezar') : 'Lista', f: esFecha(t.limite) ? t.limite : '9' });
+        curso.push({ id: d.id, nom: t.nombre, eq: p0.equipo || '', quien: quien && quien.toLowerCase() === yo ? 'Vos' : quien, av: t.porAv || '', estado: pe.length ? (p0.estado || 'Por empezar') : 'Por empezar', f: esFecha(t.limite) ? t.limite : '9' });
       });
-      curso.sort(function (a, b) { return (a.estado === 'Lista') - (b.estado === 'Lista') || a.f.localeCompare(b.f); });
+      curso.sort(function (a, b) { return a.f.localeCompare(b.f); });
       return { items: tareas, avisos: avisos, n: tareas.length, curso: curso, viene: viene };
     });
   }

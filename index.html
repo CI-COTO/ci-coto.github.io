@@ -19,12 +19,11 @@ a{color:inherit}
 svg.ico{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* círculos que flotan de fondo */
 .fondo{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.fondo i{position:absolute;border-radius:50%;animation:flotar 9s ease-in-out infinite}
-.fondo .f1{width:240px;height:240px;right:-40px;top:40px;background:#e4e4e4}
-.fondo .f2{width:54px;height:54px;right:360px;top:110px;border:2px solid #f0a6a2;animation-delay:-3s}
-.fondo .f3{width:180px;height:180px;left:calc(var(--pf-izq) + 160px);bottom:-90px;background:#f5cfcc;opacity:.8;animation-delay:-5s}
-.fondo .f4{width:18px;height:18px;left:calc(var(--pf-izq) + 46%);top:92px;border:3px solid var(--rojo);animation-delay:-2s}
-@keyframes flotar{50%{transform:translateY(-14px)}}
+.fondo i{position:absolute;border-radius:50%} /* los recorridos pfFlota* están en plataforma.css */
+.fondo .f1{width:240px;height:240px;right:-40px;top:40px;background:#e4e4e4;animation:pfFlotaA 17s ease-in-out infinite}
+.fondo .f2{width:54px;height:54px;right:360px;top:110px;border:2px solid #f0a6a2;animation:pfFlotaB 13s ease-in-out -3s infinite}
+.fondo .f3{width:180px;height:180px;left:calc(var(--pf-izq) + 160px);bottom:-90px;background:#f5cfcc;opacity:.8;animation:pfFlotaD 19s ease-in-out -5s infinite}
+.fondo .f4{width:18px;height:18px;left:calc(var(--pf-izq) + 46%);top:92px;border:3px solid var(--rojo);animation:pfFlotaC 8s ease-in-out -2s infinite}
 @media (prefers-reduced-motion:reduce){.fondo i{animation:none}}
 .main{position:relative;z-index:1;min-width:0;padding:0 40px 60px;margin-top:-36px}
 .fecha{color:var(--sub);font-size:14px;font-weight:600;margin:0}
@@ -216,6 +215,6 @@ $('hoy').textContent=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'
 hola();
 Plataforma.montar({app:'ini',pedirNombre:true});
 </script>
-<div id="app-version" aria-label="Versión de la página">v2.02</div>
+<div id="app-version" aria-label="Versión de la página">v2.03</div>
 </body>
 </html>

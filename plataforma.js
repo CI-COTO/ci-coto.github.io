@@ -34,9 +34,9 @@
   })();
   var SRC = document.currentScript && document.currentScript.src;
   var BASE = SRC ? new URL('./', SRC).pathname : '/';
-  var VERSION = 'v2.02';
-  var URL_APP = { ini: BASE, car: BASE + 'carteleras/', pla: BASE + 'plantillas/', reu: BASE + 'reuniones/', mai: BASE + 'mails/', val: BASE + 'valores/', ayu: BASE + 'guia/' };
-  var APPS = [['car', 'Carteleras'], ['reu', 'Reuniones'], ['pla', 'Plantillas']];
+  var VERSION = 'v2.05';
+  var URL_APP = { ini: BASE, car: BASE + 'carteleras/', pla: BASE + 'plantillas/', reu: BASE + 'reuniones/', seg: BASE + 'reuniones/#seguimiento', mai: BASE + 'mails/', val: BASE + 'valores/', ayu: BASE + 'guia/' };
+  var APPS = [['car', 'Carteleras'], ['reu', 'Reuniones'], ['seg', 'Seguimiento'], ['pla', 'Plantillas']];   // seg (v2.05) es una pantalla de Reuniones con botón propio
   var SOLO_JONY = [['val', 'Valores']];   // solo se ven con el usuario Jony (es un nombre sin contraseña: esconde, no protege)
   var BETA = [['mai', 'Mails (HTML)']];   // en prueba, para todos desde la v2.0 (sus borradores viven en cada navegador)
   var FS = {
@@ -74,6 +74,7 @@
     bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21a2 2 0 0 0 4 0"/>',
     ini: '<path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/>',
     car: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    seg: '<circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>',
     reu: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.9 2.6 2.6 3 5.2"/>',
     pla: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     mai: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
@@ -187,42 +188,45 @@
       });
     });
   }
-  /* Reuniones: tareas con piezas sin terminar que vencen en los próximos 7 días (o ya vencidas) */
+  /* Reuniones y Seguimiento (v2.05): cada cosa que se sigue es un documento v3-t-* con piezas (ps), tareas (ts) y la historia de cada tarea (h).
+     Solo se leen esos: los documentos sin v3 son de la versión anterior de Reuniones */
+  function listarV3() {
+    var col = 'projects/' + FS.pla.p + '/databases/(default)/documents/reunion/';
+    function f(op, v) { return { fieldFilter: { field: { fieldPath: '__name__' }, op: op, value: { referenceValue: col + v } } }; }
+    return fetch('https://firestore.googleapis.com/v1/projects/' + FS.pla.p + '/databases/(default)/documents:runQuery?key=' + FS.pla.k, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'reunion' }], where: { compositeFilter: { op: 'AND', filters: [f('GREATER_THAN_OR_EQUAL', 'v3-t-'), f('LESS_THAN', 'v3-t.')] } } } })
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      return j.filter(function (x) { return x.document; }).map(function (x) {
+        var t = null; try { t = JSON.parse(campos(x.document.fields || {}).json); } catch (e) {}
+        return { id: x.document.name.split('/').pop(), t: t };
+      }).filter(function (x) { return x.t && x.t.n; });
+    });
+  }
+  /* El número del menú: cosas con tareas sin terminar que vencen en los próximos 7 días (o ya vencidas) */
   function datosReu() {
-    return listar(FS.pla, 'reunion').then(function (docs) {
-      var H = hoy(), lim = masDias(H, DIAS_AVISO), yo = miNombre().toLowerCase(), desde = Date.now() - DIAS_AVISO * 864e5, tareas = [], avisos = [];
-      docs = docs.map(function (d) { var t = null; try { t = JSON.parse(d.json); } catch (e) {} return { id: d.id, t: t }; });
-      /* las tareas pendientes se copian a la reunión siguiente (campo de): cuenta solo la copia más nueva */
-      var pasadas = {}; docs.forEach(function (d) { if (d.t && d.t.de) pasadas[d.t.de] = 1; });
+    return listarV3().then(function (docs) {
+      var H = hoy(), lim = masDias(H, DIAS_AVISO), yo = miNombre().toLowerCase(), desde = Date.now() - DIAS_AVISO * 864e5, tareas = [], avisos = [], curso = [], viene = 0;
+      var EST = ['Por empezar', 'En proceso', 'En revisión', 'Trabada', 'Lista'];
       docs.forEach(function (d) {
-        var t = d.t;
-        if (!t || !t.nombre) return;
-        var pend = pasadas[d.id] ? [] : (t.piezas || []).filter(function (p) { return p.estado !== 'Lista' && String(p.pieza || '').trim(); });
-        if (pend.length) {
-          var fs = pend.map(function (p) { return p.limite; }).filter(esFecha).sort();
-          var f = fs.length ? fs[0] : (esFecha(t.limite) ? t.limite : '');
-          if (f && f <= lim) tareas.push({ id: d.id, nom: t.nombre, f: f, pend: pend.length, pill: f < H ? ['ATRASADA', 'p-r'] : f === H ? ['HOY', 'p-r'] : [diaCorto(f), 'p-s'] });
-        }
+        var t = d.t, ts = (t.ts || []).map(function (k) { var h = k.h || []; return { p: k.p, eq: k.eq || '', lim: k.lim, e: h.length ? h[h.length - 1][1] : 0 }; });
+        /* igual que finT() de Reuniones: está completo si tiene piezas, y todas tienen tareas y están todas en Lista */
+        var ps = t.ps || [], dePieza = function (p) { return ts.filter(function (k) { return k.p === p.k; }); };
+        ts = ts.filter(function (k) { return ps.some(function (p) { return p.k === k.p; }); });
+        var fin = ps.length > 0 && ps.every(function (p) { var l = dePieza(p); return l.length && l.every(function (k) { return k.e === 4; }); });
+        var pend = ts.filter(function (k) { return k.e !== 4; }), fs = pend.map(function (k) { return k.lim; }).filter(esFecha).sort(), f = fs[0] || '';
+        if (f && f <= lim) tareas.push({ id: d.id, nom: t.n, f: f, pend: pend.length, pill: f < H ? ['ATRASADA', 'p-r'] : f === H ? ['HOY', 'p-r'] : [diaCorto(f), 'p-s'] });
         var ed = t.porEl ? Date.parse(t.porEl) : 0;
         if (t.por && String(t.por).trim().toLowerCase() !== yo && ed > desde) {
           var nueva = t.creado && t.creadoPor === t.por && Math.abs(ed - t.creado) < 5 * 60000;
-          avisos.push({ k: 'reu-' + d.id + '-' + t.porEl, app: 'reu', txt: t.por + (nueva ? ' sumó la tarea «' : ' editó «') + t.nombre + '»', t: t.porEl });
+          avisos.push({ k: 'reu-' + d.id + '-' + t.porEl, app: 'seg', txt: t.por + (nueva ? ' sumó «' : ' editó «') + t.n + '»', t: t.porEl });
         }
+        if (fin) return;
+        if (t.etapa === 'viene') { viene++; return; }
+        var p0 = pend.filter(function (k) { return k.e === 3; })[0] || pend.filter(function (k) { return k.e > 0; }).sort(function (a, b) { return b.e - a.e; })[0] || pend[0] || {}, quien = String(t.por || '').trim();
+        curso.push({ id: d.id, nom: t.n, eq: p0.eq || '', quien: quien && quien.toLowerCase() === yo ? 'Vos' : quien, av: t.porAv || '', estado: EST[p0.e || 0], f: f || '9' });
       });
       tareas.sort(function (a, b) { return a.f.localeCompare(b.f); });
-      /* v2.0: lo de la última reunión, como en el boceto de Inicio (En curso y Lo que viene) */
-      var ult = ''; docs.forEach(function (d) { if (d.t && d.t.nombre && d.t.reunion > ult) ult = d.t.reunion; });
-      var curso = [], viene = 0;
-      docs.forEach(function (d) {
-        var t = d.t; if (!t || !t.nombre || t.reunion !== ult) return;
-        /* igual que enBlanco() e info() de Reuniones: la tarea está Completada si todas sus piezas están en Lista; las que siguen en blanco no cuentan.
-           Las completadas salen de En curso y de Lo que viene, como en el Tablero */
-        var ps = (t.piezas || []).filter(function (p) { return (p.estado || 'Por empezar') !== 'Por empezar' || ['pieza', 'equipo', 'limite', 'necesita', 'comentario'].some(function (c) { return String(p[c] || '').trim(); }); }), pe = ps.filter(function (p) { return p.estado !== 'Lista'; });
-        if (ps.length && !pe.length) return;
-        if (t.etapa === 'viene') { viene++; return; }
-        var p0 = pe[0] || ps[0] || {}, quien = String(t.por || '').trim();
-        curso.push({ id: d.id, nom: t.nombre, eq: p0.equipo || '', quien: quien && quien.toLowerCase() === yo ? 'Vos' : quien, av: t.porAv || '', estado: pe.length ? (p0.estado || 'Por empezar') : 'Por empezar', f: esFecha(t.limite) ? t.limite : '9' });
-      });
       curso.sort(function (a, b) { return a.f.localeCompare(b.f); });
       return { items: tareas, avisos: avisos, n: tareas.length, curso: curso, viene: viene };
     });
@@ -357,7 +361,8 @@
     el.ham = h('button', { type: 'button', className: 'pf-btn pf-ham', onclick: plegar }, ico('ham'));
     var logo = h('span', { className: 'pf-logo', role: 'img', 'aria-label': 'Somos COTO' });
     logo.style.setProperty('--pf-logo', 'url("' + BASE + 'plantillas/logos/somos-coto-rojo.svg")');
-    var TIT_M = { ini: 'Comunicación Interna', car: 'Carteleras', reu: 'Reuniones', pla: 'Plantillas', mai: 'Mails (HTML)', val: 'Valores', ayu: '¿Cómo se usa?' };
+    var TIT_M = { ini: 'Comunicación Interna', car: 'Carteleras', reu: 'Reuniones', seg: 'Seguimiento', pla: 'Plantillas', mai: 'Mails (HTML)', val: 'Valores', ayu: '¿Cómo se usa?' };
+    el.titM = TIT_M;
     el.brand = h('a', { className: 'pf-brand', href: URL_APP.ini, title: 'Inicio' }, [logo, h('small', { textContent: 'Comunicación Interna' }), h('b', { className: 'pf-tit-m', textContent: TIT_M[cfg.app] || 'Comunicación Interna' })]);
     el.bellN = h('em', { hidden: true });
     el.bell = h('button', { type: 'button', className: 'pf-btn pf-bell', 'aria-expanded': 'false', 'aria-label': 'Avisos', title: 'Avisos', onclick: function (e) { e.stopPropagation(); abrirMenuYo(false); abrirAvisos(el.noti.hidden); } }, [ico('bell'), el.bellN]);
@@ -366,6 +371,8 @@
     function nv(app, lbl) {
       var a = h('a', { className: 'pf-nv' + (cfg.app === app ? ' pf-on' : ''), href: URL_APP[app], title: lbl }, [ico(app), h('span', { className: 'pf-lbl' }, /\(/.test(lbl) ? [lbl.replace(/\s*\(.*$/, '') + ' ', h('small', { textContent: lbl.replace(/^[^(]*/, '') })] : lbl), h('span', { className: 'pf-n' })]);
       if (cfg.app === app) a.setAttribute('aria-current', 'page');
+      /* v2.05: una página puede atender ella misma el toque (Reuniones y Seguimiento son la misma página) */
+      a.addEventListener('click', function (e) { if (cfg.ir && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.button && cfg.ir(app)) { e.preventDefault(); setTimeout(sync, 0); } });
       el.nv[app] = a; return a;
     }
     el.subs = h('div', { className: 'pf-subs', role: 'group', 'aria-label': 'Secciones' });
@@ -487,12 +494,19 @@
     el.uNom.textContent = n || 'Sin nombre';
     fotoEn(el.av, n, a); fotoEn(el.uAv, n, a);
   }
+  var actAntes = '';
   function sync() {
     pend = false;
     if (!montado) return;
     var off = !!(cfg.ocultarSi && cfg.ocultarSi());
     document.documentElement.classList.toggle('pf-off', off);
-    var subs = leerSubs(), fs = JSON.stringify(subs);
+    /* v2.05: qué botón del menú está activo, si la página tiene más de uno (Reuniones / Seguimiento) */
+    var act = cfg.activo ? cfg.activo() : cfg.app;
+    if (act !== actAntes) {
+      if (actAntes || act !== cfg.app) ['reu', 'seg', cfg.app].forEach(function (k) { var a = el.nv[k]; if (!a) return; a.classList.toggle('pf-on', k === act); if (k === act) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      el.brand.querySelector('.pf-tit-m').textContent = el.titM[act] || 'Comunicación Interna'; actAntes = act;
+    }
+    var subs = act === cfg.app ? leerSubs() : [], fs = JSON.stringify(subs);
     if (fs !== firmaSubs) { firmaSubs = fs; pintarSubs(subs); }
     var jony = esJony();
     SOLO_JONY.forEach(function (a) { if (el.nv[a[0]].hidden === jony) el.nv[a[0]].hidden = !jony; });
@@ -727,7 +741,7 @@
   }
 
   /* ===== avisos */
-  var ETQ = { car: 'Cartelera', pla: 'Plantilla', reu: 'Reunión' }, COL = { car: 'var(--pf-car)', pla: 'var(--pf-pla)', reu: 'var(--pf-reu)' };
+  var ETQ = { car: 'Cartelera', pla: 'Plantilla', reu: 'Reunión', seg: 'Seguimiento' }, COL = { car: 'var(--pf-car)', pla: 'var(--pf-pla)', reu: 'var(--pf-reu)', seg: 'var(--pf-reu)' };
   function leidos() { return leer(LEIDOS_K, {}); }
   function pintarAvisos() {
     if (!el.bellN) return;
@@ -787,7 +801,7 @@
   }
 
   window.Plataforma = {
-    /* opciones: app ('ini'|'car'|'pla'|'reu'|'mai'|'val'|'ayu'), subs {sel, id(b), label(b), n(b), activo(b), filtro(b)},
+    /* opciones: app ('ini'|'car'|'pla'|'reu'|'mai'|'val'|'ayu'), activo() (qué botón del menú va marcado, si no es siempre app), ir(app) (atiende el toque sin cambiar de página; devuelve true si lo hizo), subs {sel, id(b), label(b), n(b), activo(b), filtro(b)},
        ocultarSi() (por ej. mientras se ve la pantalla de ingreso), cambiarNombre(), pedirNombre (ya no hace falta: sin nombre, siempre se abre la bienvenida) */
     montar: function (opciones) {
       if (montado) return;

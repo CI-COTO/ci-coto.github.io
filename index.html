@@ -142,7 +142,7 @@ a.fila:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <section class="app" aria-labelledby="t-reu">
       <span class="cir"><svg class="ico"><use href="#i-reu"/></svg></span>
       <h2 id="t-reu">Reuniones</h2>
-      <p>Tablero de la reunión semanal de Diseño &amp; Contenidos</p>
+      <p>La reunión semanal de Diseño &amp; Contenidos y su seguimiento</p>
       <div class="pie"><div class="nums" id="n-reu">Buscando…</div><a class="abrir" href="/reuniones/">Abrir<svg class="ico"><use href="#i-der"/></svg></a></div>
     </section>
     <section class="app" aria-labelledby="t-pla">
@@ -164,17 +164,17 @@ a.fila:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
       <ul class="filas" id="l-car"></ul>
     </section>
     <section class="panel" aria-labelledby="t-rs">
-      <div class="tit"><h3 id="t-rs">Reunión Diseño &amp; Contenidos</h3><a class="ver" href="/reuniones/">Abrir tablero</a></div>
+      <div class="tit"><h3 id="t-rs">Reunión Diseño &amp; Contenidos</h3><a class="ver" href="/reuniones/#seguimiento">Abrir Seguimiento</a></div>
       <p class="sec">En curso</p>
       <ul class="filas" id="l-reu"></ul>
-      <a class="mas-t" href="/reuniones/#nueva"><svg class="ico"><use href="#i-mas"/></svg>Tarea</a>
+      <a class="mas-t" href="/reuniones/#nueva"><svg class="ico"><use href="#i-mas"/></svg>Agregar</a>
       <p class="sec" id="s-pla" hidden>Plantillas que te mandaron</p>
       <ul class="filas" id="l-pla"></ul>
     </section>
   </div>
   <p class="estado" id="estado" aria-live="polite"></p>
 </main>
-<script src="plataforma.js?v=2.03"></script>
+<script src="plataforma.js?v=2.05"></script>
 <script>
 'use strict';
 /* Inicio: el menú, la campanita, el usuario y los datos vienen de plataforma.js (compartido con todas las páginas). */
@@ -200,7 +200,7 @@ function pintar(d){
   if(d.reu.error){$('n-reu').textContent='No pude leer Reuniones.';filas('l-reu',[],null,'No pude leer Reuniones. Probá de nuevo en un rato.',url.reu)}
   else{const r=d.reu,cu=r.curso||[];
     nums('n-reu',[[cu.length,'en curso'],[r.viene||0,'lo que viene']]);
-    filas('l-reu',cu,it=>h('a',{className:'fila t-reu'+(it.quien==='Vos'?' mia':''),href:url.reu},[it.av?h('img',{className:'av',src:U().avatar(it.av),alt:''}):null,h('span',{className:'q'},[h('b',{textContent:it.nom}),h('span',{className:'s',textContent:[it.eq,it.quien].filter(Boolean).join(' · ')})]),h('span',{className:'pill e-'+it.estado.toLowerCase().normalize('NFD').replace(/[^a-z]/g,''),textContent:it.estado})]),'No hay tareas en curso en la última reunión.',url.reu);}
+    filas('l-reu',cu,it=>h('a',{className:'fila t-reu'+(it.quien==='Vos'?' mia':''),href:url.seg},[it.av?h('img',{className:'av',src:U().avatar(it.av),alt:''}):null,h('span',{className:'q'},[h('b',{textContent:it.nom}),h('span',{className:'s',textContent:[it.eq,it.quien].filter(Boolean).join(' · ')})]),h('span',{className:'pill e-'+it.estado.toLowerCase().normalize('NFD').replace(/[^a-z]/g,''),textContent:it.estado})]),'No hay nada en curso por ahora.',url.seg);}
   if(d.pla.error||!d.pla.jony){$('n-pla').replaceChildren();$('s-pla').hidden=true;$('l-pla').replaceChildren()}
   else{const p=d.pla;nums('n-pla',[[p.n,p.n===1?'envío nuevo':'envíos nuevos',p.n>0]]);$('s-pla').hidden=false;
     filas('l-pla',p.items,it=>h('a',{className:'fila',href:url.pla,style:'--b:#1d5fa8'},[h('span',{className:'q'},[h('b',{textContent:it.nom}),h('span',{className:'s',textContent:[it.de,U().cuando(it.t)].filter(Boolean).join(' · ')})]),h('span',{className:'pill p-s',textContent:'Nuevo'})]),'Ya abriste todo lo que te mandaron.',url.pla);}
@@ -215,6 +215,6 @@ $('hoy').textContent=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'
 hola();
 Plataforma.montar({app:'ini',pedirNombre:true});
 </script>
-<div id="app-version" aria-label="Versión de la página">v2.04</div>
+<div id="app-version" aria-label="Versión de la página">v2.05</div>
 </body>
 </html>

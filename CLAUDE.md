@@ -58,11 +58,11 @@ match /perfiles/{clave} {
 ## Qué muestra (solo lectura, por la API REST de Firestore)
 - **Carteleras** (proyecto `calendario-cartelera`, colección `comunicaciones`): lo mismo que avisa Teams: falta SUBIR (atrasadas, hoy y próximos 7 días) y hay que DAR DE BAJA (publicadas, no bajadas, con `fechaHasta` vencida o en los próximos 7 días). También cuántas están en pantalla.
 - **Plantillas** (proyecto `plantillasform`, colección `envios`): los envíos nuevos solo se pueden leer con la sesión de Jony que se abre en Plantillas (`somoscoto.envSes`, mismo navegador); "nuevo" = no está en `somoscoto.envVistos`. Sin esa sesión la tarjeta no muestra número.
-- **Reuniones** (proyecto `plantillasform`, colección `reunion`, `{json,u}`): tareas con piezas que no están "Lista" y cuya fecha límite más cercana (de las piezas, o la de la tarea) vence en los próximos 7 días o ya venció.
+- **Reuniones y Seguimiento** (v2.05; proyecto `plantillasform`, colección `reunion`, solo los documentos `v3-t-*`, con `listarV3()`): lo que tiene tareas sin terminar que vencen en los próximos 7 días o ya vencieron. Los documentos sin `v3` son de la versión anterior y no se cuentan.
 - Se actualiza al abrir, cada minuto y al volver a la pestaña.
 
 ## Avisos (campanita)
-- Cartelera atrasada, cartelera para subir hoy, cartelera para dar de baja; tarea de Reuniones editada o sumada por otra persona en los últimos 7 días (`por`, `porEl`, `creadoPor`); envío nuevo de Plantillas (solo Jony).
+- Cartelera atrasada, cartelera para subir hoy, cartelera para dar de baja; algo de Seguimiento editado o sumado por otra persona en los últimos 7 días (`por`, `porEl`, `creadoPor`); envío nuevo de Plantillas (solo Jony).
 - Leído/no leído se guarda en el navegador: `somoscoto.avisosLeidos` (se olvida lo leído hace más de 60 días). No hay notificaciones push: solo se ven con la página abierta.
 
 ## Usuario (compartido con las apps)
@@ -71,3 +71,9 @@ match /perfiles/{clave} {
 
 ## Cómo probar
 - Armar una carpeta que imite el sitio: los archivos de este repo en la raíz y los otros tres repos como subcarpetas (`carteleras/`, `plantillas/`, `reuniones/`, por ejemplo con enlaces simbólicos), servirla con `python3 -m http.server` y abrir `/`, `/carteleras/`, etc. Así funcionan las rutas absolutas `/plataforma.js` y `/reuniones/avatares/`.
+
+## Seguimiento (v2.05)
+- Botón propio en el menú, debajo de Reuniones: es una pantalla de esa misma página (`/reuniones/#seguimiento`). `montar` acepta `activo()` (qué botón va marcado) e `ir(app)` (la página atiende el toque sin recargar).
+- En celular son 6 o 7 botones: la letra se achica sola.
+- Orden para publicar: primero este repo y después Reuniones.
+- La guía usa capturas `guia/img/reu-*.jpg`, hechas con datos de ejemplo.
